@@ -201,4 +201,5 @@ fi
 alias sudo='sudo '
 alias hist='history | sort -uk 2 | sort -n | grep'
 alias preview="fzf --preview 'bat --color \"always\" {}'"
+alias fman='compgen -c | fzf | xargs man'
 
