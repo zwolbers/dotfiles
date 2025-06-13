@@ -1,0 +1,13 @@
+set gvimpath="C:\Program Files (x86)\Vim\vim82\gvim.exe"
+set hlsearch
+set incsearch
+set scrolloff=5
+set clipboard=unnamed
+set textwidth=75
+set tabstop=4
+set shiftwidth=0
+set softtabstop=-1
+set shiftround
+
+nnoremap <Space> i <Esc>
+nnoremap <Return> o<Esc>

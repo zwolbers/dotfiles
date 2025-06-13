@@ -1,0 +1,18 @@
+{
+  "keyMappings": "map F LinkHints.activateModeToOpenInNewForegroundTab\nmap IF LinkHints.activateModeToOpenIncognito\nmap aF LinkHints.activateModeToOpenInNewTab\nmap af LinkHints.activateModeWithQueue\nmap n createTab window https://duckduckgo.com\nmap N createTab incognito https://duckduckgo.com\nmap ' Marks.activateGotoMode",
+  "newTabUrl": "https://duckduckgo.com",
+  "regexFindMode": true,
+  "grabBackFocus": true,
+  "searchEngines": "g: https://www.google.com/search?q=%s Google\ngm: https://www.google.com/maps?q=%s Google Maps\ngi: https://www.google.com/search?tbm=isch&q=%s Google Images\ngp: https://play.google.com/store/search?q=%s Google Play\ngl: https://www.google.com/search?q=%s&btnI Google: I'm feeling lucky...\ngd: https://www.google.com/search?q=define+%s Google: Definitions\n\nd: https://duckduckgo.com/?q=%s&kp=-2&ko=1 DuckDuckGo\ndi: https://duckduckgo.com/?q=%s&kp=-2&ko=1&iax=images&ia=images DuckDuckGo Images\ndv: https://duckduckgo.com/?q=%s&kp=-2&ko=1&iax=videos&ia=videos DuckDuckGo Videos\ndn: https://duckduckgo.com/?q=%s&kp=-2&ko=1&iar=news&ia=news DuckDuckGo News\nde: https://duckduckgo.com/?q=expand+%s&kp=-2&ko=1 DuckDuckGo: Expand URLs\ndd: https://duckduckgo.com/?q=%s&kp=-2&ko=1&ia=definition DuckDuckGo: Definitions\nds: https://duckduckgo.com/?q=words+like+%s&kp=-2&ko=1 DuckDuckGo: Synonyms\ndcs: https://duckduckgo.com/?q=%s+cheat+sheet&kp=-2&ko=1 DuckDuckGo: Cheat Sheet\n\ny: https://www.youtube.com/results?search_query=%s Youtube\ni: https://www.invidio.us/search?q=%s Invidious\nw: https://www.wikipedia.org/w/index.php?title=Special:Search&search=%s Wikipedia\na: https://www.amazon.com/s/?field-keywords=%s Amazon\nao: https://www.amazon.com/gp/your-account/order-history/?search=%s Amazon Order History\nr: https://www.reddit.com/r/%s Reddit\nor: https://old.reddit.com/r/%s Old Reddit\ns: https://www.thesaurus.com/browse/%s Synonym\n\ngh: https://github.com/search?q=%s GitHub\nhn: https://www.hnsearch.com/search#request/submissions&q=%s&start=0 Hacker News\nurban: https://www.urbandictionary.com/define.php?term=%s Urban Dictionary\nimdb: http://www.imdb.com/find?s=all&q=%s IMDB\narch: https://wiki.archlinux.org/index.php?title=Special%3ASearch&search=%s&go=Go Arch Wiki\npacman: https://www.archlinux.org/packages/?q=%s Arch Packages\naur: https://aur.archlinux.org/packages/?O=0&K=%s Arch User Repository\ncpp: https://en.cppreference.com/mwiki/index.php?search=%s cppreference\nnewegg: https://www.newegg.com/Product/ProductList.aspx?Submit=ENE&DEPA=0&Order=BESTMATCH&Description=%s&x=0&y=0 Newegg\nman: https://man.archlinux.org/man/%s\nm: https://mindustry-unofficial.fandom.com/wiki/Special:Search?scope=internal&navigationSearch=true&query=%s Mindustry\n\np: https://phind.com/search?q=%s Phind\npl: https://phind.com/search?q=In+Linux%2C+%s Phind (Linux)\npgit: https://phind.com/search?q=In+Git%2C+%s Phind (Git)\npcpp: https://phind.com/search?q=In+C%2B%2B%2C+%s Phind (C++)\npbash: https://www.phind.com/search?q=In+the+bash+shell%2C+%s Phind (Bash)\npfish: https://www.phind.com/search?q=In+the+fish+shell%2C+%s Phind (Fish)",
+  "settingsVersion": "2.2.1",
+  "exclusionRules": [
+    {
+      "passKeys": "?jkpxercgils#uld/`",
+      "pattern": "https?://mail.google.com/*"
+    },
+    {
+      "passKeys": "",
+      "pattern": "https?://outlook.office365.com/*"
+    }
+  ]
+}

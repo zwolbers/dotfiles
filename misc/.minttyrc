@@ -1,0 +1,35 @@
+Font=Consolas
+FontHeight=8
+Locale=en_US
+Charset=UTF-8
+ZoomShortcuts=no
+Scrollbar=none
+Language=en_US
+Term=xterm-256color
+BellType=0
+
+ForegroundColour    = 211, 215, 207
+BackgroundColour    =  18,  18,  18
+
+# Tango Color Scheme
+Black               =   0,   0,   0
+BoldBlack           =  85,  87,  83
+Red                 = 204,   0,   0
+BoldRed             = 239,  41,  41
+Green               =  78, 154,   6
+BoldGreen           = 138, 226,  52
+Yellow              = 196, 160,   0
+BoldYellow          = 252, 233,  79
+Blue                =  52, 101, 164
+BoldBlue            = 115, 159, 207
+Magenta             = 117,  80, 123
+BoldMagenta         = 173, 127, 168
+Cyan                =   6, 152, 154
+BoldCyan            =  52, 226, 226
+White               = 211, 215, 207
+BoldWhite           = 238, 238, 236
+
+BoldAsColour=yes
+BoldAsFont=no
+FontWeight=700
+FontIsBold=yes
