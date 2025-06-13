@@ -1,5 +1,7 @@
-name: wob
+name: wob-uwqhd
 root: ~/Projects/wob/
+
+pre_window: " export MONITOR=\"UWQHD\""
 
 windows:
     - make:
@@ -7,7 +9,7 @@ windows:
         panes:
             - ""
             - status:
-                - "tree -aCI .git"
+                - "eet"
                 - "git lg"
                 - "git status"
     - edit: ""

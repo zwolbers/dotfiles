@@ -1,0 +1,13 @@
+session_name: dotfiles
+start_directory: ~/Projects/dotfiles/
+
+windows:
+  - window_name: edit
+    layout: main-vertical
+    panes:
+      - shell_command:
+        - "eet"
+        - "git lg"
+        - "git status"
+      - focus: true
+

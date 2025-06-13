@@ -202,6 +202,30 @@
         <wrap>yes</wrap>
       </action>
     </keybind>
+    <keybind key="C-A-Up">
+      <action name="GoToDesktop">
+        <to>up</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="C-A-k">
+      <action name="GoToDesktop">
+        <to>up</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="C-A-Down">
+      <action name="GoToDesktop">
+        <to>down</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="C-A-j">
+      <action name="GoToDesktop">
+        <to>down</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
     <keybind key="S-C-A-Left">
       <action name="SendToDesktop">
         <to>left</to>
@@ -223,6 +247,30 @@
     <keybind key="S-C-A-l">
       <action name="SendToDesktop">
         <to>right</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="S-C-A-Up">
+      <action name="SendToDesktop">
+        <to>up</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="S-C-A-k">
+      <action name="SendToDesktop">
+        <to>up</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="S-C-A-Down">
+      <action name="SendToDesktop">
+        <to>down</to>
+        <wrap>yes</wrap>
+      </action>
+    </keybind>
+    <keybind key="S-C-A-j">
+      <action name="SendToDesktop">
+        <to>down</to>
         <wrap>yes</wrap>
       </action>
     </keybind>
@@ -389,7 +437,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c \"tmuxinator $(tmuxinator list -n | grep -v \\\"tmuxinator projects\\\" | fzf)\""</command>
+        <command>xfce4-terminal -e "bash -c \"tmuxp load $(tmuxp ls | fzf)\""</command>
       </action>
     </keybind>
     <keybind key="C-A-m">
@@ -397,7 +445,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c \"tmuxinator $(tmuxinator list -n | grep -v \\\"tmuxinator projects\\\" | fzf)\"" --maximize --hide-borders</command>
+        <command>xfce4-terminal -e "bash -c \"tmuxp load $(tmuxp ls | fzf)\"" --maximize --hide-borders</command>
       </action>
     </keybind>
     <keybind key="S-W-m">
@@ -536,6 +584,9 @@
     <!-- Set this to TRUE to move the mouse pointer across the desktop when
        switching due to hitting the edge of the screen -->
     <context name="Frame">
+      <mousebind button="A-Left Button9" action="DoubleClick">
+        <action name="ToggleMaximize"/>
+      </mousebind>
       <mousebind button="A-Left" action="Press">
         <action name="Focus"/>
         <action name="Raise"/>
@@ -544,6 +595,8 @@
         <action name="Unshade"/>
       </mousebind>
       <mousebind button="A-Left Button9" action="Drag">
+        <action name="Focus"/>
+        <action name="Raise"/>
         <action name="Move"/>
       </mousebind>
       <mousebind button="A-Right" action="Press">
@@ -552,6 +605,8 @@
         <action name="Unshade"/>
       </mousebind>
       <mousebind button="A-Right Button8" action="Drag">
+        <action name="Focus"/>
+        <action name="Raise"/>
         <action name="Resize"/>
       </mousebind>
       <mousebind button="A-Middle" action="Press">

@@ -1,0 +1,13 @@
+session_name: archway
+start_directory: ~/Projects/archway/
+
+windows:
+  - window_name: make
+    layout: main-vertical
+    panes:
+      - shell_command:
+        - "eet"
+        - "git lg"
+        - "git status"
+      - focus: true
+

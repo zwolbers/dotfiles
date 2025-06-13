@@ -1,0 +1,30 @@
+session_name: wob
+start_directory: ~/Projects/wob/
+
+windows:
+  - window_name: make
+    layout: main-vertical
+    panes:
+      - shell_command:
+        - "llt"
+        - "git lg"
+        - "git status"
+      - focus: true
+  - window_name: edit
+    panes:
+      - ""
+  - window_name: grep
+    panes:
+      - ""
+  - window_name: wayland
+    start_directory: ~/Projects/wayland
+    panes:
+      - ""
+  - window_name: wlroots
+    start_directory: ~/Projects/wlroots
+    panes:
+      - ""
+  - window_name: mcwayface
+    start_directory: ~/Projects/mcwayface
+    panes:
+      - ""

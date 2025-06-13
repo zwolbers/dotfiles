@@ -1,0 +1,12 @@
+session_name: archer
+start_directory: ~/Projects/archer/
+
+windows:
+  - window_name: make
+    layout: main-vertical
+    panes:
+      - shell_command:
+        - "eet"
+        - "git lg"
+        - "git status"
+      - focus: true
