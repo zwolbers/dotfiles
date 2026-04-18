@@ -1,0 +1,19 @@
+session_name: wlr-cpp
+start_directory: ~/Projects/wlr-cpp/
+
+windows:
+  - window_name: make
+    layout: main-vertical
+    panes:
+      - shell_command:
+        - "llt"
+        - "git lg"
+        - "git status"
+      - focus: true
+  - window_name: edit
+    layout: main-horizontal
+    panes:
+      - ""
+  - window_name: grep
+    panes:
+      - ""
