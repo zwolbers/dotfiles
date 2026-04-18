@@ -41,18 +41,6 @@ endif
 call plug#end()
 
 " Appearance
-if !exists('g:airline_symbols')
-    let g:airline_symbols = {}
-endif
-
-let g:airline_left_sep = ''
-let g:airline_left_alt_sep = ''
-let g:airline_right_sep = ''
-let g:airline_right_alt_sep = ''
-let g:airline_symbols.maxlinenr = ''
-let g:airline_symbols.branch = ''
-let g:airline_symbols.readonly = 'ro'
-
 let g:indent_guides_tab_guides = 0
 let g:indent_guides_guide_size = 1
 let g:indent_guides_start_level = 2
@@ -96,6 +84,7 @@ set number                              " Show line numbers
 set colorcolumn=+0,80                   " Show print margins $(textwidth)
 set list                                " Show whitespace
 set listchars=tab:>\ ,nbsp:~            " Replacement strings for whitespace
+let g:jellybeans_use_gui_italics = 0
 silent! colorscheme jellybeans          " Ignore color scheme if not installed
 
 
@@ -172,4 +161,3 @@ function! OpenSession()
         endif
     endif
 endfunction
-
