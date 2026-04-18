@@ -1,0 +1,23 @@
+theme = Builtin Tango Dark
+cursor-style-blink = false
+background = #121212
+bold-is-bright = true
+
+font-size = 8
+font-family = Monospace
+font-family = SourceCodeVF
+font-family = Source Code Pro
+font-family = JetBrains Mono
+
+mouse-hide-while-typing = true
+mouse-scroll-multiplier = .2
+
+window-width=80
+window-height=24
+window-decoration=server
+#gtk-adwaita = false
+#gtk-titlebar = false
+gtk-custom-css=theme.css
+#gtk-titlebar-hide-when-maximized = true
+adjust-cell-width = -1
+adjust-cell-height = -1
