@@ -58,7 +58,7 @@ function prompt_command() {
     local mock_prompt="\u@\h:\w\\$ "            # Ignore control codes
     mock_prompt=${mock_prompt@P}                # Expand everything
     [[ $(($COLUMNS-${#mock_prompt})) -le 20 ]] &&
-        PS1+="\n\[\e[1;90m\]\u@\h\]\e[m\]"      # Add a mini prompt (Bold, Dark Gray)
+        PS1+="\n\[\e[1;90m\]\u@\h\[\e[m\]"      # Add a mini prompt (Bold, Dark Gray)
 
     # Finish the prompt
     PS1+="\\$ "                                 # $ for user, # for root
@@ -135,9 +135,10 @@ source_file "/usr/share/doc/fzf/examples/completion.bash"
 tmuxinator_bash_path=$([[ -d ~/.gem ]] && find ~/.gem -name tmuxinator.bash | sort | tail -n 1 2>/dev/null)
 source_var $tmuxinator_bash_path
 
-# Enable autojump, if installed
-source_file "/etc/profile.d/autojump.bash"
-source_file "/usr/share/autojump/autojump.sh"
+# Enable zoxide, if installed
+if [[ $(type -P zoxide) ]]; then
+    eval "$(zoxide init bash)"
+fi
 
 function dotfile_import() { (
     set -e
@@ -182,13 +183,13 @@ alias grep='grep --color=auto --exclude-dir={.svn,__pycache__}'
 [[ -f /usr/share/nvim/runtime/macros/less.sh ]] &&
     alias less='/usr/share/nvim/runtime/macros/less.sh'
 
-if [[ $(type -P exa) ]]; then
-    # For performance reasons, exa doesn't list a file's git status by
+if [[ $(type -P eza) ]]; then
+    # For performance reasons, eza doesn't list a file's git status by
     # default.  Enable it anyway.  This is only a issue with large
     # repos/directories; we can fall back to ls if needed.
-    alias ls='exa'
-    alias ll='exa -la --git'
-    alias lt='exa -I "__pycache__" --git --tree'
+    alias ls='eza'
+    alias ll='eza -la --git'
+    alias lt='eza -I "__pycache__" --git --tree'
     alias llt='exa -laI ".git|.hg|.svn|.clangd|__pycache__" --git --tree'
 else
     alias ls='ls --color=auto'

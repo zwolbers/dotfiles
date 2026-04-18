@@ -12,7 +12,6 @@ if [[ ! -z $ruby_path ]]; then
     export PATH="$PATH:$ruby_path"
 fi
 
-if [[ -x "$(command -v startx)" && ! $DISPLAY && $XDG_VTNR -eq 1 ]]; then
+if [[ $- == *i* ]] && [[ -z $DISPLAY ]] && [[ ${XDG_VTNR:-0} -eq 1 ]] && [[ -x "$(command -v startx)" ]]; then
     exec ssh-agent startx
 fi
-
