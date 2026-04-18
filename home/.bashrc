@@ -190,12 +190,12 @@ if [[ $(type -P eza) ]]; then
     alias ls='eza'
     alias ll='eza -la --git'
     alias lt='eza -I "__pycache__" --git --tree'
-    alias llt='exa -laI ".git|.hg|.svn|.clangd|__pycache__" --git --tree'
+    alias llt='eza -laI ".cache|.git|.hg|.svn|.clangd|__pycache__" --git --tree'
 else
     alias ls='ls --color=auto'
     alias ll='ls -lah'
     alias lt='tree -CI "__pycache__"'
-    alias llt='tree -CaI ".git|.hg|.svn|.clangd|__pycache__"'
+    alias llt='tree -CaI ".cache|.git|.hg|.svn|.clangd|__pycache__"'
 fi
 
 # Misc aliases
@@ -203,4 +203,3 @@ alias sudo='sudo '
 alias hist='history | sort -uk 2 | sort -n | grep'
 alias preview="fzf --preview 'bat --color \"always\" {}'"
 alias fman='compgen -c | fzf | xargs man'
-
