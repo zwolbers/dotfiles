@@ -391,6 +391,195 @@
         <monitor>prev</monitor>
       </action>
     </keybind>
+    <!-- Alt+m: enter 3×3 zone mode. Step 1 = top-left cell (u i o / j k l / m , .) -->
+    <keybind key="A-m" chroot="true">
+        <!-- Esc before choosing top-left: exit -->
+        <keybind key="Escape"><action name="BreakChroot"/></keybind>
+
+        <!-- ===== STEP 1: choose top-left = 'u' (x=0, y=0) ===== -->
+        <keybind key="u" chroot="true">
+            <!-- STEP 2: choose bottom-right; valid keys resize; invalid exit both -->
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <keybind key="u"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="i"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>2/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="o"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>100%</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <keybind key="j"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>1/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>2/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="l"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>100%</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <keybind key="m"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>1/3</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="comma"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>2/3</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="MaximizeFull"/><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'i' (x=1/3, y=0) ===== -->
+        <keybind key="i" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="i"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>0</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="o"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>0</y><width>2/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>0</y><width>1/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="l"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>0</y><width>2/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <keybind key="comma"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>0</y><width>1/3</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>0</y><width>2/3</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid: exit both -->
+            <keybind key="u j m"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'o' (x=2/3, y=0) ===== -->
+        <keybind key="o" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="o"><action name="Unmaximize"/><action name="MoveResizeTo"><x>2/3</x><y>0</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="l"><action name="Unmaximize"/><action name="MoveResizeTo"><x>2/3</x><y>0</y><width>1/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>2/3</x><y>0</y><width>1/3</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i j k m comma"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'j' (x=0, y=1/3) ===== -->
+        <keybind key="j" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="j"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/3</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/3</y><width>2/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="l"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/3</y><width>100%</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <keybind key="m"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/3</y><width>1/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="comma"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/3</y><width>2/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/3</y><width>100%</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i o"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'k' (x=1/3, y=1/3) ===== -->
+        <keybind key="k" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>1/3</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="l"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>1/3</y><width>2/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="comma"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>1/3</y><width>1/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>1/3</y><width>2/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i o j m"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'l' (x=2/3, y=1/3) ===== -->
+        <keybind key="l" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="l"><action name="Unmaximize"/><action name="MoveResizeTo"><x>2/3</x><y>1/3</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>2/3</x><y>1/3</y><width>1/3</width><height>2/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i o j k m comma"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'm' (x=0, y=2/3) ===== -->
+        <keybind key="m" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="m"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>2/3</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="comma"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>2/3</y><width>2/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>2/3</y><width>100%</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i o j k l"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: ',' (x=1/3, y=2/3) ===== -->
+        <keybind key="comma" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="comma"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>2/3</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/3</x><y>2/3</y><width>2/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i o j k l m"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: '.' (x=2/3, y=2/3) ===== -->
+        <keybind key="period" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- valid -->
+            <keybind key="period"><action name="Unmaximize"/><action name="MoveResizeTo"><x>2/3</x><y>2/3</y><width>1/3</width><height>1/3</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid -->
+            <keybind key="u i o j k l m comma"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+    </keybind>
+
+
+    <!-- 2×2 mode via Alt+, -->
+    <keybind key="A-comma" chroot="true">
+        <!-- bail out before making a selection -->
+        <keybind key="Escape"><action name="BreakChroot"/></keybind>
+
+        <!-- ===== STEP 1: 'u' (x=0, y=0) ===== -->
+        <keybind key="u" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- STEP 2 (valid) -->
+            <keybind key="u"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>1/2</width><height>1/2</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="i"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>100%</width><height>1/2</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="j"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>1/2</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="k"><action name="MaximizeFull"/><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <!-- from 'u' every grid key is valid, so no invalid handler -->
+        </keybind>
+
+        <!-- ===== STEP 1: 'i' (x=1/2, y=0) ===== -->
+        <keybind key="i" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- STEP 2 (valid) -->
+            <keybind key="i"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/2</x><y>0</y><width>1/2</width><height>1/2</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/2</x><y>0</y><width>1/2</width><height>100%</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid from 'i': u, j -->
+            <keybind key="u j"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'j' (x=0, y=1/2) ===== -->
+        <keybind key="j" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- STEP 2 (valid) -->
+            <keybind key="j"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/2</y><width>1/2</width><height>1/2</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>1/2</y><width>100%</width><height>1/2</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid from 'j': u, i -->
+            <keybind key="u i"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+
+        <!-- ===== STEP 1: 'k' (x=1/2, y=1/2) ===== -->
+        <keybind key="k" chroot="true">
+            <keybind key="Escape"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- STEP 2 (valid) -->
+            <keybind key="k"><action name="Unmaximize"/><action name="MoveResizeTo"><x>1/2</x><y>1/2</y><width>1/2</width><height>1/2</height></action><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+
+            <!-- invalid from 'k': u, i, j -->
+            <keybind key="u i j"><action name="BreakChroot"/><action name="BreakChroot"/></keybind>
+        </keybind>
+    </keybind>
+
+
     <!-- Keybindings for running applications -->
     <keybind key="W-e">
       <action name="Execute">
@@ -405,7 +594,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c tmux"</command>
+        <command>ghostty -e bash -c tmux</command>
       </action>
     </keybind>
     <keybind key="C-A-t">
@@ -413,7 +602,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c tmux" --maximize --hide-borders</command>
+        <command>ghostty --maximize --window-decoration=none -e bash -c tmux</command>
       </action>
     </keybind>
     <keybind key="S-W-t">
@@ -421,7 +610,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal</command>
+        <command>ghostty</command>
       </action>
     </keybind>
     <keybind key="S-C-A-t">
@@ -429,7 +618,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal --maximize --hide-borders</command>
+        <command>ghostty --maximize --window-decoration=none</command>
       </action>
     </keybind>
     <keybind key="W-m">
@@ -437,7 +626,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c \"tmuxp load $(tmuxp ls | fzf)\""</command>
+        <command>ghostty -e bash -c "tmuxp load $(tmuxp ls | fzf)"</command>
       </action>
     </keybind>
     <keybind key="C-A-m">
@@ -445,7 +634,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c \"tmuxp load $(tmuxp ls | fzf)\"" --maximize --hide-borders</command>
+        <command>ghostty --maximize --window-decoration=none -e bash -c "tmuxp load $(tmuxp ls | fzf)"</command>
       </action>
     </keybind>
     <keybind key="S-W-m">
@@ -453,7 +642,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c \"tmux attach -t $(tmux ls | fzf | sed s/:.*$//)\""</command>
+        <command>ghostty -e bash -c "tmux attach -t $(tmux ls | fzf | sed s/:.*$//)"</command>
       </action>
     </keybind>
     <keybind key="S-C-A-m">
@@ -461,7 +650,7 @@
         <startupnotify>
           <enabled>true</enabled>
         </startupnotify>
-        <command>xfce4-terminal -e "bash -c \"tmux attach -t $(tmux ls | fzf | sed s/:.*$//)\"" --maximize --hide-borders</command>
+        <command>ghostty --maximize --window-decoration=none -e bash -c "tmux attach -t $(tmux ls | fzf | sed s/:.*$//)"</command>
       </action>
     </keybind>
     <keybind key="W-l">
@@ -482,7 +671,7 @@
     </keybind>
     <keybind key="A-1">
       <action name="Execute">
-        <command>firefox -P Default --new-window</command>
+        <command>firefox --new-window</command>
       </action>
     </keybind>
     <keybind key="A-2">
@@ -497,7 +686,7 @@
     </keybind>
     <keybind key="A-S-1">
       <action name="Execute">
-        <command>firefox -P Default --private-window</command>
+        <command>firefox --private-window</command>
       </action>
     </keybind>
     <keybind key="A-S-2">
