@@ -6,9 +6,22 @@
     linenumber = green
     function = yellow
 [core]
-    pager = cat
+    pager = delta
 [diff]
     tool = meld
+[pager]
+    diff = delta
+    log = delta
+    reflog = delta
+    show = delta
+[interactive]
+    diffFilter = delta --color-only
+[delta]
+    navigate = true
+    line-numbers = true
+    syntax-theme = TwoDark
+    plus-style = syntax "#20303b"
+    minus-style = syntax "#3f1f1f"
 [alias]
     lg = log --graph --all --date=format-local:'%F %R' --pretty=tformat:'%C(auto)%h %C(magenta)%ad%C(auto)%d %s' -n 25
 [url "https://aur.archlinux.org/"]
