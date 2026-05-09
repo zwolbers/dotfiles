@@ -144,10 +144,6 @@ source_file "/usr/share/doc/fzf/examples/key-bindings.bash"
 source_file "/usr/share/fzf/completion.bash"
 source_file "/usr/share/doc/fzf/examples/completion.bash"
 
-# Enable tmuxinator bash completion, if installed
-tmuxinator_bash_path=$([[ -d ~/.gem ]] && find ~/.gem -name tmuxinator.bash | sort | tail -n 1 2>/dev/null)
-source_var $tmuxinator_bash_path
-
 # Enable zoxide, if installed
 if [[ $(type -P zoxide) ]]; then
     eval "$(zoxide init bash)"
