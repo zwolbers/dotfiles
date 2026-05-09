@@ -71,13 +71,26 @@ PROMPT_COMMAND="prompt_command"
 # Reset all text properties before command is run
 PS0+="\[\e[m\]"
 
+function is_prompt_component() {
+    local prompt_component
+
+    if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+        for prompt_component in "${PROMPT_COMMAND[@]}"; do
+            [[ "$prompt_component" == "$BASH_COMMAND" ]] && return 0
+        done
+        return 1
+    fi
+
+    [[ "$PROMPT_COMMAND" == *"$BASH_COMMAND"* ]]
+}
+
 function pre_command() {
     # The debug trap is called for a number of reasons, most of which we
     # don't care about.  The following tries to filter out any commands
     # that weren't entered at the prompt.  Complex expressions might
     # slip by, but whatever.  This covers 99% of all use cases.
     [[ -n "$COMP_LINE" ]] && return                         # Bash completion
-    [[ "$PROMPT_COMMAND" == *"$BASH_COMMAND"* ]] && return  # Prompt components
+    is_prompt_component && return                           # Prompt components
     [[ "$BASH_COMMAND" == "__fzf_history__" ]] && return    # fzf key bindings
 
     # Note that using $EDITOR to create commands causes some weird
