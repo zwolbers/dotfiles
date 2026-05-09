@@ -1,5 +1,6 @@
 .clangd/
 .vsnip/
+/.codex
 Notes.md
 Session*.vim
 tags
