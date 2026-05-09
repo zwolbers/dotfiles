@@ -99,6 +99,7 @@ set spell                               " Enable spell checking by default
 set wildignore+=*.o,*.d                 " Files to ignore with wildcards
 
 nnoremap <Space> i <Esc>
+inoremap jk <Esc>
 nnoremap <leader>h :noh<CR>
 noremap <F5> <Esc>:setlocal spell!<CR>
 noremap <F6> <Esc>:checktime<CR>

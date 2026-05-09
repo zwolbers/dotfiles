@@ -13,8 +13,12 @@ $endif
 #  - Keep show-mode from slowing down the prompt
 set keyseq-timeout 50
 
+$if mode=vi
+    set keymap vi-insert
+    "jk": vi-movement-mode
+$endif
+
 
 # Terminal Settings
 set colored-stats on
 set colored-completion-prefix on
-
