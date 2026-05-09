@@ -149,6 +149,7 @@ if [[ $(type -P zoxide) ]]; then
     eval "$(zoxide init bash)"
 fi
 
+# Helper Functions
 function dotfile_import() { (
     set -e
     local -r dot_dir="${HOME}/Projects/dotfiles/home"   # Assume installation path
@@ -173,6 +174,47 @@ function dotfile_import() { (
     ln -rs "$dst_file" "$src_dir"
 )
 }
+
+function tmuxp_session() {
+    [[ $(type -P tmuxp) ]] || { echo "Error: tmuxp is not installed"; return 1; }
+    [[ $(type -P fzf) ]] || { echo "Error: fzf is not installed"; return 1; }
+    [[ $(type -P jq) ]] || { echo "Error: jq is not installed"; return 1; }
+
+    local session_name
+    session_name=$(
+        tmuxp ls --json |
+            jq -r '.workspaces[].name' |
+            fzf --prompt='tmuxp session> ' \
+                --height=40% \
+                --reverse
+    ) || return 1
+
+    [[ -n $session_name ]] || return 1
+    tmuxp load "$session_name"
+}
+alias ts='tmuxp_session'
+
+function tmux_session() {
+    [[ $(type -P tmux) ]] || { echo "Error: tmux is not installed"; return 1; }
+    [[ $(type -P fzf) ]] || { echo "Error: fzf is not installed"; return 1; }
+
+    local session_name
+    session_name=$(
+        tmux list-sessions -F '#{session_name}' 2>/dev/null |
+            fzf --prompt='tmux attach> ' \
+                --height=40% \
+                --reverse
+    ) || return 1
+
+    [[ -n $session_name ]] || return 1
+
+    if [[ -n $TMUX ]]; then
+        tmux switch-client -t "$session_name"
+    else
+        tmux attach-session -t "$session_name"
+    fi
+}
+alias ta='tmux_session'
 
 # Colorize popular commands
 GRC_ALIASES=true
