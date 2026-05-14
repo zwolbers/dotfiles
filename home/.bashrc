@@ -20,8 +20,8 @@ function prompt_command() {
 
     # Add a status line whenever something "interesting" happens
     if [[ -n $cmd_start_time ]]; then       # Only display once
-        # Show the exit code on failure (Bold, Red)
-        [[ $exit -ne 0 ]] && PS1+="\[\e[1;31m\]$exit\[\e[m\]"
+        # Show the exit code on failure (Bold, Bright Red).
+        [[ $exit -ne 0 ]] && PS1+="\[\e[1;91m\]$exit\[\e[m\]"
 
         # Show the execution time for commands that took a while
         local duration=$(expr $SECONDS - ${cmd_start_time:-0})
@@ -50,9 +50,9 @@ function prompt_command() {
     # Construct the main prompt
     [[ -n $SSH_CLIENT ]]    && PS1+="\[\e[2m\]" # If ssh'd (Dim)
     [[ $EUID -eq 0 ]]       && PS1+="\[\e[7m\]" # If root (Highlight)
-    PS1+="\[\e[1;32m\]\u@\h\[\e[m\]"            # user@host (Bold, Green)
+    PS1+="\[\e[1;92m\]\u@\h\[\e[m\]"            # user@host (Bold, Bright Green)
     PS1+=":"                                    # :
-    PS1+="\[\e[1;34m\]\w\[\e[m\]"               # path (Bold, Blue)
+    PS1+="\[\e[1;94m\]\w\[\e[m\]"               # path (Bold, Bright Blue)
 
     # Determine if the prompt is too long
     local mock_prompt="\u@\h:\w\\$ "            # Ignore control codes
@@ -63,7 +63,7 @@ function prompt_command() {
     # Finish the prompt
     PS1+="\\$ "                                 # $ for user, # for root
 
-    # Emphasize whatever the user types.  $PS0 will be reset everything.
+    # Emphasize whatever the user types.  $PS0 will reset everything.
     PS1+="\[\e[1m\]"                            # (Bold)
 }
 PROMPT_COMMAND="prompt_command"
