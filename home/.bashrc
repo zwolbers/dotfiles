@@ -229,10 +229,14 @@ alias grep='grep --color=auto --exclude-dir={.svn,__pycache__}'
 
 [[ $(type -P bat) ]] && bat=bat
 [[ $(type -P batcat) ]] && bat=batcat
-[[ -n $bat ]] && alias cat='$bat'
-
-[[ -f /usr/share/nvim/runtime/macros/less.sh ]] &&
-    alias less='/usr/share/nvim/runtime/macros/less.sh'
+if [[ -n $bat ]]; then
+    alias cat='$bat'
+    alias view="$bat --paging=always --pager 'less -RF' --style=plain"
+    alias fview="fzf --preview '$bat --color \"always\" {}'"
+else
+    alias view='less'
+    alias fview="fzf --preview 'cat {}'"
+fi
 
 if [[ $(type -P eza) ]]; then
     # For performance reasons, eza doesn't list a file's git status by
@@ -252,7 +256,6 @@ fi
 # Misc aliases
 alias sudo='sudo '
 alias hist='history | sort -uk 2 | sort -n | grep'
-alias preview="fzf --preview 'bat --color \"always\" {}'"
 alias fman='compgen -c | fzf | xargs man'
 
 # Source machine-local bash customizations after shared defaults.
