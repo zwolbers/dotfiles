@@ -14,6 +14,9 @@ shopt -s checkwinsize
 # make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
+# Let less-based pagers use the wheel, and exit if output fits on one screen.
+export LESS='--mouse -F'
+
 function prompt_command() {
     local -r exit=$?    # Capture the exit code before it's overwritten
     PS1=""              # Reset the prompt
