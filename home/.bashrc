@@ -31,7 +31,7 @@ function prompt_command() {
                 ((duration/=60)) && str="$((duration%24))h $str" &&
                 ((duration/=24)) && str="$((duration   ))d $str"
 
-            [[ -n $PS1 ]] && PS1+="\011"    # Add a tab if needed (ASCII, octal)
+            [[ -n $PS1 ]] && PS1+="\011"    # Add padding when needed
             PS1+="\[\e[2;37m\]$str\[\e[m\]" # (Dim, Gray)
         fi
 
