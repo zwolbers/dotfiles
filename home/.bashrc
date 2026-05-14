@@ -254,3 +254,6 @@ alias sudo='sudo '
 alias hist='history | sort -uk 2 | sort -n | grep'
 alias preview="fzf --preview 'bat --color \"always\" {}'"
 alias fman='compgen -c | fzf | xargs man'
+
+# Source machine-local bash customizations after shared defaults.
+source_file "$HOME/.bashrc.local"
