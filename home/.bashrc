@@ -133,7 +133,7 @@ function cleanup() {
 trap cleanup exit
 
 # Helper functions
-function source_file { [[ -f $1 ]] && source $1; }  # Source file if present
+function source_file { [[ -f $1 ]] || return 0; source "$1"; }  # Source file if present
 function source_var { [[ -n $1 ]] && source $1; }   # Source var if set
 
 # Enable fzf magic.  Note that even though 'vi' mode was already enabled
@@ -218,11 +218,13 @@ alias ta='tmux_session'
 
 # Colorize popular commands
 GRC_ALIASES=true
-source_file "/etc/profile.d/grc.sh" &&
-    unalias diff &&
-    unalias gcc &&
-    unalias g++ &&
-    unalias make
+if [[ -f /etc/profile.d/grc.sh ]]; then
+    source /etc/profile.d/grc.sh
+    unalias diff 2>/dev/null || true
+    unalias gcc 2>/dev/null || true
+    unalias g++ 2>/dev/null || true
+    unalias make 2>/dev/null || true
+fi
 
 alias diff='diff --color=auto'
 alias grep='grep --color=auto --exclude-dir={.svn,__pycache__}'
