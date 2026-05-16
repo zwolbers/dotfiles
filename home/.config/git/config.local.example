@@ -1,0 +1,4 @@
+[user]
+    # Machine-local Git identity goes here. Email purposely unset.
+    # Ether uncomment or add to project .git/config for each repo.
+    #email = zach.wolbers@gmail.com

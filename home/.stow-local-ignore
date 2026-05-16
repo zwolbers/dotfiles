@@ -1,2 +1,3 @@
 # Keep the template in the repo, but don't install it into $HOME.
 ^/\.bashrc\.local\.example$
+^/\.config/git/config\.local\.example$

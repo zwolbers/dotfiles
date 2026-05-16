@@ -1,6 +1,8 @@
 [user]
-    # email purposely unset.  Add to project .git/config for each repo.
+    # Machine-local identity belongs in ~/.config/git/config.local.
     name = Zach Wolbers
+[include]
+    path = config.local
 [color "grep"]
     filename = magenta
     linenumber = green
