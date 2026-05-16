@@ -1,1 +1,4 @@
 # Machine-local bash customizations go here.
+
+# Disable SSH prompt dimming.
+#BASH_PROMPT_DIM_ON_SSH=0

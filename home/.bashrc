@@ -51,7 +51,8 @@ function prompt_command() {
         PS1+="\[\e]0;\u@\h: \w\a\]"             # user@host: path
 
     # Construct the main prompt
-    [[ -n $SSH_CLIENT ]]    && PS1+="\[\e[2m\]" # If ssh'd (Dim)
+    [[ -n $SSH_CLIENT && ${BASH_PROMPT_DIM_ON_SSH:-1} != 0 ]] &&
+        PS1+="\[\e[2m\]"                        # If ssh'd (Dim)
     [[ $EUID -eq 0 ]]       && PS1+="\[\e[7m\]" # If root (Highlight)
     PS1+="\[\e[1;92m\]\u@\h\[\e[m\]"            # user@host (Bold, Bright Green)
     PS1+=":"                                    # :
