@@ -259,6 +259,69 @@ else
     alias llt='tree -CaI ".cache|.git|.hg|.svn|.clangd|__pycache__"'
 fi
 
+# Git helper funcs
+function _git_pick_changed() {
+    local tracked_only="$1"
+    local preview_file_cmd
+
+    if [[ -n $bat ]]; then
+        preview_file_cmd="\"$bat\" --color=always -- {}"
+    else
+        preview_file_cmd='cat -- {}'
+    fi
+
+    git rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
+        { echo "Error: Not in a git repository"; return 1; }
+
+    {
+        git diff --name-only
+        git diff --cached --name-only
+        [[ $tracked_only == tracked ]] || git ls-files --others --exclude-standard
+    } |
+        sort -u |
+        fzf --multi \
+            --prompt='git files> ' \
+            --preview="
+                if git ls-files --error-unmatch -- {} >/dev/null 2>&1; then
+                    git diff --color=always HEAD -- {} 2>/dev/null ||
+                        git diff --cached --color=always -- {} 2>/dev/null
+                else
+                    $preview_file_cmd
+                fi
+            "
+}
+
+function ga() {
+    local files=()
+
+    mapfile -t files < <(_git_pick_changed) || return
+    [[ ${#files[@]} -gt 0 ]] || return
+    git add -- "${files[@]}"
+}
+
+function gd() {
+    local files=()
+    local diff_status
+
+    mapfile -t files < <(_git_pick_changed tracked) || return
+    [[ ${#files[@]} -gt 0 ]] || return
+
+    if git rev-parse --verify HEAD >/dev/null 2>&1; then
+        git diff HEAD -- "${files[@]}"
+    else
+        git diff -- "${files[@]}"
+        diff_status=$?
+        [[ $diff_status -le 1 ]] || return "$diff_status"
+
+        git diff --cached -- "${files[@]}"
+        diff_status=$?
+        [[ $diff_status -le 1 ]] || return "$diff_status"
+    fi
+}
+
+alias gs='git status'
+alias gl='git lg'
+
 # Misc aliases
 alias sudo='sudo '
 alias hist='history | sort -uk 2 | sort -n | grep'
