@@ -8,9 +8,9 @@ Typical dotfiles repo managed with GNU Stow. Nothing special.
 curl -fsSL https://raw.githubusercontent.com/zwolbers/dotfiles/master/install.sh | bash
 ```
 
-The install script creates `~/Projects/` if needed, clones this repo to `~/Projects/dotfiles` over HTTPS when missing, runs `make home nvim tmux`, and then offers to switch the local `origin` remote to SSH.
+The install script creates `~/Projects/` if needed, clones this repo to `~/Projects/dotfiles` over HTTPS when missing, runs `make home nvim`, and then offers to switch the local `origin` remote to SSH.
 
-Prereqs: `git`, `make`, `stow`, `curl`, `nvim`, and `tmux`.
+Prereqs: `git`, `make`, `stow`, `curl`, and `nvim`.
 
 For automation, `DOTFILES_REMOTE=ssh` switches to SSH without prompting and `DOTFILES_REMOTE=https` keeps HTTPS without prompting.
 
@@ -25,9 +25,20 @@ curl -fsSL https://raw.githubusercontent.com/zwolbers/dotfiles/master/install.sh
 ## Manual Setup
 
 ```sh
-make home nvim tmux
+make home nvim
 ```
 
 `make home` stows [`home/`](home/) into `$HOME` and creates machine-local copies of `*.local` templates if missing.
 
-`make nvim` and `make tmux` set up the package managers for each tool.
+`make nvim` installs `vim-plug` and runs `PlugInstall`.
+
+## tmux
+
+The tmux config is self-contained. It does not use TPM or any runtime plugin manager.
+
+The inlined defaults and bindings are derived from these upstream projects:
+
+- `tmux-sensible`: https://github.com/tmux-plugins/tmux-sensible
+- `tmux-pain-control`: https://github.com/tmux-plugins/tmux-pain-control
+
+Clipboard integration now relies on tmux's built-in `set-clipboard external` support instead of `tmux-yank`.

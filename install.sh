@@ -124,11 +124,11 @@ maybe_switch_origin_to_ssh() {
 }
 
 main() {
-    require_commands git make stow curl nvim tmux
+    require_commands git make stow curl nvim
     ensure_checkout
 
     cd "$DOTFILES_DIR"
-    make home nvim tmux
+    make home nvim
 
     maybe_switch_origin_to_ssh
 }

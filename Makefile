@@ -18,16 +18,10 @@ $(HOME)/.local/share/nvim/site/autoload/plug.vim:
 	curl -sSfLo $@ --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 	nvim +PlugInstall +qall
 
-
-tmux: | $(HOME)/.tmux/plugins/tpm
-$(HOME)/.tmux/plugins/tpm:
-	git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-	~/.tmux/plugins/tpm/bin/install_plugins
-
 $(BASHRC_LOCAL):
 	cp $(BASHRC_LOCAL_TEMPLATE) $@
 
 $(GIT_CONFIG_LOCAL):
 	cp $(GIT_CONFIG_LOCAL_TEMPLATE) $@
 
-.PHONY: default home clean nvim tmux
+.PHONY: default home clean nvim
