@@ -1,17 +1,44 @@
-[[ $(type -P nvim) ]] && export EDITOR="nvim" || export EDITOR="vim"
-export DIFFPROG="nvim -d"
-export BAT_THEME="TwoDark"
-export BAT_STYLE="changes,header,numbers"
-export BAT_PAGER=""
-
-export PATH="$HOME/bin:$PATH:$HOME/.cabal/bin:$HOME/.local/bin"
-
-# Add RubyGems to PATH, if installed
-ruby_path=$([ -d ~/.gem ] && find $HOME/.gem -name bin -not -path '*gems*' -type d | sort | tail -n 1 2>/dev/null)
-if [[ ! -z $ruby_path ]]; then
-    export PATH="$PATH:$ruby_path"
+if command -v nvim >/dev/null 2>&1; then
+    EDITOR=nvim
+else
+    EDITOR=vim
 fi
+export EDITOR
 
-if [[ $- == *i* ]] && [[ -z $DISPLAY ]] && [[ ${XDG_VTNR:-0} -eq 1 ]] && [[ -x "$(command -v startx)" ]]; then
-    exec ssh-agent startx
-fi
+export DIFFPROG='nvim -d'
+export BAT_THEME='TwoDark'
+export BAT_STYLE='changes,header,numbers'
+export BAT_PAGER=''
+
+path_prepend() {
+    case ":${PATH:-}:" in
+        *":$1:"*) ;;
+        *) PATH=$1${PATH:+:$PATH} ;;
+    esac
+}
+
+path_append() {
+    case ":${PATH:-}:" in
+        *":$1:"*) ;;
+        *) PATH=${PATH:+$PATH:}$1 ;;
+    esac
+}
+
+# Keep PATH updates idempotent so repeated login-shell startup does not duplicate
+# entries, such as when tmux creates login shells.
+path_prepend "$HOME/bin"
+path_append "$HOME/.cabal/bin"
+path_append "$HOME/.local/bin"
+export PATH
+
+case $- in
+    *i*)
+        case ${XDG_VTNR:-0} in
+            1)
+                if [ -z "${DISPLAY:-}" ] && command -v startx >/dev/null 2>&1; then
+                    exec ssh-agent startx
+                fi
+                ;;
+        esac
+        ;;
+esac
