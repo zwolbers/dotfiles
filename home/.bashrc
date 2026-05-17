@@ -322,6 +322,13 @@ function gd() {
 alias gs='git status'
 alias gl='git lg'
 
+# Prefer Neovim when available; otherwise let `nvim` fall back to Vim.
+if [[ $(type -P nvim) ]]; then
+    alias vim='nvim'
+else
+    alias nvim='vim'
+fi
+
 # Misc aliases
 alias sudo='sudo '
 alias hist='history | sort -uk 2 | sort -n | grep'
