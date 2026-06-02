@@ -36,7 +36,8 @@ case $- in
         case ${XDG_VTNR:-0} in
             1)
                 if [ -z "${DISPLAY:-}" ] && command -v startx >/dev/null 2>&1; then
-                    exec ssh-agent startx
+                    mkdir -p "$HOME/.ssh/agent"
+                    exec ssh-agent -a "$HOME/.ssh/agent/desktop" startx
                 fi
                 ;;
         esac
