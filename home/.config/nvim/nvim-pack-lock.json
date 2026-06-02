@@ -1,0 +1,68 @@
+{
+  "plugins": {
+    "flash.nvim": {
+      "rev": "3be9bf7e85550045ec576379a0c45aac144d0438",
+      "src": "https://github.com/folke/flash.nvim",
+      "version": "'3be9bf7e85550045ec576379a0c45aac144d0438'"
+    },
+    "fzf-lua": {
+      "rev": "33fe4b6f0c817c4d99a7baeea82c4d17e57efd64",
+      "src": "https://github.com/ibhagwan/fzf-lua",
+      "version": "'33fe4b6f0c817c4d99a7baeea82c4d17e57efd64'"
+    },
+    "gitsigns.nvim": {
+      "rev": "a462f416e2ce4744531c6256252dee99a7d34a83",
+      "src": "https://github.com/lewis6991/gitsigns.nvim",
+      "version": "'a462f416e2ce4744531c6256252dee99a7d34a83'"
+    },
+    "jellybeans.vim": {
+      "rev": "ef83bf4dc8b3eacffc97bf5c96ab2581b415c9fa",
+      "src": "https://github.com/nanotech/jellybeans.vim",
+      "version": "'ef83bf4dc8b3eacffc97bf5c96ab2581b415c9fa'"
+    },
+    "vim-airline": {
+      "rev": "e40a696db0cb8ae412bceee93c94ff27091151ee",
+      "src": "https://github.com/vim-airline/vim-airline",
+      "version": "'e40a696db0cb8ae412bceee93c94ff27091151ee'"
+    },
+    "vim-airline-themes": {
+      "rev": "0e976956eb674db8a6f72fae4dda6d1277433660",
+      "src": "https://github.com/vim-airline/vim-airline-themes",
+      "version": "'0e976956eb674db8a6f72fae4dda6d1277433660'"
+    },
+    "vim-endwise": {
+      "rev": "eab530110d7a0d985902a3964894816b50dbf31a",
+      "src": "https://github.com/tpope/vim-endwise",
+      "version": "'eab530110d7a0d985902a3964894816b50dbf31a'"
+    },
+    "vim-eunuch": {
+      "rev": "e86bb794a1c10a2edac130feb0ea590a00d03f1e",
+      "src": "https://github.com/tpope/vim-eunuch",
+      "version": "'e86bb794a1c10a2edac130feb0ea590a00d03f1e'"
+    },
+    "vim-fugitive": {
+      "rev": "61b51c09b7c9ce04e821f6cf76ea4f6f903e3cf4",
+      "src": "https://github.com/tpope/vim-fugitive",
+      "version": "'61b51c09b7c9ce04e821f6cf76ea4f6f903e3cf4'"
+    },
+    "vim-gitgutter": {
+      "rev": "85ca3a087204e3a32cb2faa5d9d0451524e08720",
+      "src": "https://github.com/airblade/vim-gitgutter"
+    },
+    "vim-indent-guides": {
+      "rev": "a1e1390c0136e63e813d051de2003bf0ee18ae30",
+      "src": "https://github.com/nathanaelkane/vim-indent-guides",
+      "version": "'a1e1390c0136e63e813d051de2003bf0ee18ae30'"
+    },
+    "vim-obsession": {
+      "rev": "ed9dfc7c2cc917ace8b24f4f9f80a91e05614b63",
+      "src": "https://github.com/tpope/vim-obsession",
+      "version": "'ed9dfc7c2cc917ace8b24f4f9f80a91e05614b63'"
+    },
+    "vim-repeat": {
+      "rev": "65846025c15494983dafe5e3b46c8f88ab2e9635",
+      "src": "https://github.com/tpope/vim-repeat",
+      "version": "'65846025c15494983dafe5e3b46c8f88ab2e9635'"
+    }
+  }
+}
