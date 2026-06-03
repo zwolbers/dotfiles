@@ -81,6 +81,7 @@ opt.termguicolors = true                    -- Use 24-bit color when available
 
 -- User Interface
 opt.mouse = "a"
+opt.showtabline = 1                         -- Show tabs when more than one exists
 opt.cursorline = true                       -- Highlight the current cursor line
 opt.scrolloff = 5                           -- Keep lines above/below cursor
 opt.sidescrolloff = 5                       -- Keep columns left/right of cursor
@@ -174,6 +175,39 @@ local function trim_trailing_whitespace()
   vim.cmd([[silent keepjumps keeppatterns %s/\s\+$//e]])
   fn.winrestview(view)
 end
+
+
+-- Native replacement for tabline.vim.
+local function tabline_escape(value)
+  return value:gsub("%%", "%%%%")
+end
+
+function _G.config_tabline()
+  local current_tab = api.nvim_get_current_tabpage()
+  local parts = {}
+
+  for index, tabpage in ipairs(api.nvim_list_tabpages()) do
+    local win = api.nvim_tabpage_get_win(tabpage)
+    local buf = api.nvim_win_get_buf(win)
+    local name = api.nvim_buf_get_name(buf)
+    local label = fn.fnamemodify(name, ":t")
+
+    if label == "" then
+      label = "[No Name]"
+    end
+    if vim.bo[buf].modified then
+      label = label .. "+"
+    end
+
+    local highlight = tabpage == current_tab and "%#TabLineSel#" or "%#TabLine#"
+    parts[#parts + 1] = string.format("%%%dT%s %d:%s ", index, highlight, index, tabline_escape(label))
+  end
+
+  parts[#parts + 1] = "%#TabLineFill#%T"
+  return table.concat(parts)
+end
+
+opt.tabline = "%!v:lua.config_tabline()"
 
 
 -- Keep sessions outside the repo so a checkout cannot smuggle in a malicious

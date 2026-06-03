@@ -93,6 +93,8 @@ migration state.
   and no current `plenary.nvim` dependency.
 - Replace `bronson/vim-trailing-whitespace` with native config.
   Keep red trailing-whitespace highlighting and a trim command without keeping the plugin.
+- Replace `mkitt/tabline.vim` with native `tabline` config.
+  Keep numbered tab labels for quick `Ngt` navigation without plugin code.
 
 ## Planned End State
 
@@ -197,5 +199,6 @@ migration state.
   implemented with `:SessionStart`, `:SessionStop`, and `:SessionDelete`.
 - `CtrlP` compatibility command now delegates to `fzf-lua`.
 - Native trailing-whitespace highlighting and trimming implemented.
+- Native numbered tabline implemented.
 - `clever-f.vim` removed after switching the active char-motion workflow to
   `flash.nvim`.
