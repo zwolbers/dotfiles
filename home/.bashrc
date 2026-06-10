@@ -18,16 +18,22 @@ shopt -s checkwinsize
 export LESS='--mouse -F'
 
 function prompt_command() {
-    local -r exit=$?    # Capture the exit code before it's overwritten
-    PS1=""              # Reset the prompt
+    local -r pipe_status=("${PIPESTATUS[@]}")  # Capture before it's overwritten
+    PS1=""                                      # Reset the prompt
 
     # Add a status line whenever something "interesting" happens
     if [[ -n $cmd_start_time ]]; then       # Only display once
-        # Show the exit code on failure (Bold, Bright Red).
-        [[ $exit -ne 0 ]] && PS1+="\[\e[1;91m\]$exit\[\e[m\]"
+        # Show pipeline status on failure (Bold, Bright Red).
+        local failed status status_str
+        for status in "${pipe_status[@]}"; do
+            [[ -n $status_str ]] && status_str+=" | "
+            status_str+=$status
+            [[ $status -ne 0 ]] && failed=1
+        done
+        [[ -n $failed ]] && PS1+="\[\e[1;91m\]$status_str\[\e[m\]"
 
         # Show the execution time for commands that took a while
-        local duration=$(expr $SECONDS - ${cmd_start_time:-0})
+        local duration=$((SECONDS - cmd_start_time))
         if [[ $duration -ge 5 ]]; then
             local str="$((duration%60 ))s" &&
                 ((duration/=60)) && str="$((duration%60))m $str" &&
