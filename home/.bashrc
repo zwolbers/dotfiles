@@ -226,6 +226,24 @@ function tmux_session() {
 }
 alias ta='tmux_session'
 
+function _terminal_columns() {
+    local width
+
+    if [[ ${COLUMNS:-} =~ ^[0-9]+$ && $COLUMNS -gt 0 ]]; then
+        printf '%s\n' "$COLUMNS"
+        return
+    fi
+
+    width=$(tput cols 2>/dev/null) &&
+        [[ $width =~ ^[0-9]+$ && $width -gt 0 ]] ||
+        width=80
+    printf '%s\n' "$width"
+}
+
+function glow() {
+    command glow --width "$(_terminal_columns)" "$@"
+}
+
 # Colorize popular commands
 GRC_ALIASES=true
 if [[ -f /etc/profile.d/grc.sh ]]; then
