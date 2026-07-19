@@ -1,0 +1,10 @@
+session_name: home-net
+start_directory: ~/Projects/home-net/
+
+windows:
+  - window_name: edit
+    panes:
+      - shell_command:
+        - cmd: "git lg"
+          sleep_after: 0.5
+        - "git status"
