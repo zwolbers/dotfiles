@@ -1,0 +1,10 @@
+session_name: mindustry
+start_directory: ~/Projects/mindustry/
+
+windows:
+  - window_name: edit
+    panes:
+      - shell_command:
+        - cmd: "git lg"
+          sleep_after: 0.5
+        - "git status"
