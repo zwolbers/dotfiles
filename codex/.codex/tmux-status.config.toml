@@ -1,0 +1,4 @@
+# The tmux status integration owns the pane title while Codex is running. Without
+# this override, Codex's built-in animated terminal title would replace it.
+[tui]
+terminal_title = []

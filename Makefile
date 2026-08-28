@@ -4,7 +4,7 @@ GIT_CONFIG_LOCAL := home/.config/git/config.local
 GIT_CONFIG_LOCAL_TEMPLATE := home/.config/git/config.local.example
 AGENT_SKILLS_TARGET := $(HOME)/.agents/skills
 
-home: | $(BASHRC_LOCAL) $(GIT_CONFIG_LOCAL)
+home: codex | $(BASHRC_LOCAL) $(GIT_CONFIG_LOCAL)
 	# --adopt and --restow seem to conflict; call stow twice
 	stow --no-folding --target=$(HOME) --adopt home
 	stow --no-folding --target=$(HOME) --restow home
@@ -14,9 +14,14 @@ home: | $(BASHRC_LOCAL) $(GIT_CONFIG_LOCAL)
 	stow --target=$(HOME) --restow agents
 
 
+codex:
+	stow --no-folding --target=$(HOME) --restow codex
+
+
 clean:
 	stow --no-folding --target=$(HOME) --delete home
 	stow --target=$(HOME) --delete agents
+	stow --no-folding --target=$(HOME) --delete codex
 	@rmdir "$(AGENT_SKILLS_TARGET)" "$(HOME)/.agents" 2>/dev/null || true
 
 
@@ -31,4 +36,4 @@ $(BASHRC_LOCAL):
 $(GIT_CONFIG_LOCAL):
 	cp $(GIT_CONFIG_LOCAL_TEMPLATE) $@
 
-.PHONY: default home clean nvim
+.PHONY: default home clean codex nvim

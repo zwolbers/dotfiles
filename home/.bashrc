@@ -166,6 +166,24 @@ trap cleanup exit
 function source_file { [[ -f $1 ]] || return 0; source "$1"; }  # Source file if present
 function source_var { [[ -n $1 ]] && source $1; }   # Source var if set
 
+# Let Codex hooks own the active tmux pane title.  The profile suppresses
+# Codex's built-in animated title, and the final OSC 0 clears our title even if
+# Codex exits without delivering its SessionEnd hook.
+function codex() {
+    local codex_status
+
+    if [[ -n ${TMUX:-} ]]; then
+        CODEX_TMUX_STATUS=1 command codex --profile tmux-status "$@"
+        codex_status=$?
+        [[ -w /dev/tty ]] && printf '\e]0;\a' > /dev/tty
+    else
+        command codex "$@"
+        codex_status=$?
+    fi
+
+    return "$codex_status"
+}
+
 # Enable fzf magic.  Note that even though 'vi' mode was already enabled
 # in ~/.inputrc, it must be set again for fzf to properly detect it.
 set -o vi
