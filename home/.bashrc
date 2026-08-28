@@ -18,7 +18,7 @@ shopt -s checkwinsize
 export LESS='--mouse -F'
 
 function prompt_command() {
-    local -r pipe_status=("${PIPESTATUS[@]}")  # Capture before it's overwritten
+    local -r pipe_status=("${PIPESTATUS[@]}")   # Capture before it's overwritten
     PS1=""                                      # Reset the prompt
 
     # Add a status line whenever something "interesting" happens
@@ -56,19 +56,39 @@ function prompt_command() {
     [[ $TERM == xterm* ]] || [[ $TERM == rxvt* ]] &&
         PS1+="\[\e]0;\u@\h: \w\a\]"             # user@host: path
 
+    # Build an execution-context suffix for the host.
+    local prompt_context
+    if [[ ${BASH_PROMPT_SHOW_SSH:-1} != 0 ]] &&
+            [[ -n $SSH_CLIENT || -n $SSH_CONNECTION ]]; then
+        prompt_context=ssh
+    fi
+    if [[ ${BASH_PROMPT_SHOW_CTR:-1} != 0 ]] &&
+            [[ -f /.dockerenv || -f /run/.containerenv ]]; then
+        [[ -n $prompt_context ]] && prompt_context+="/"
+        prompt_context+="ctr"
+    fi
+    [[ -n $prompt_context ]] && prompt_context="[$prompt_context]"
+
     # Construct the main prompt
-    [[ -n $SSH_CLIENT && ${BASH_PROMPT_DIM_ON_SSH:-1} != 0 ]] &&
-        PS1+="\[\e[2m\]"                        # If ssh'd (Dim)
-    [[ $EUID -eq 0 ]]       && PS1+="\[\e[7m\]" # If root (Highlight)
-    PS1+="\[\e[1;92m\]\u@\h\[\e[m\]"            # user@host (Bold, Bright Green)
+    local user_color='1;92'
+    [[ $EUID -eq 0 ]] && user_color='1;91'
+    PS1+="\[\e[${user_color}m\]\u\[\e[m\]"      # user (red for root)
+    PS1+="\[\e[1;92m\]@\h\[\e[m\]"              # @host (Bold, Bright Green)
+    [[ -n $prompt_context ]] &&
+        PS1+="\[\e[1;95m\]$prompt_context\[\e[m\]" # context (Bold, Bright Magenta)
     PS1+=":"                                    # :
     PS1+="\[\e[1;94m\]\w\[\e[m\]"               # path (Bold, Bright Blue)
 
     # Determine if the prompt is too long
-    local mock_prompt="\u@\h:\w\\$ "            # Ignore control codes
+    local mock_prompt="\u@\h${prompt_context}:\w\\$ " # Ignore control codes
     mock_prompt=${mock_prompt@P}                # Expand everything
-    [[ $(($COLUMNS-${#mock_prompt})) -le 20 ]] &&
-        PS1+="\n\[\e[1;90m\]\u@\h\[\e[m\]"      # Add a mini prompt (Bold, Dark Gray)
+    if [[ $((COLUMNS-${#mock_prompt})) -le 20 ]]; then
+        PS1+="\n"
+        PS1+="\[\e[${user_color}m\]\u\[\e[m\]"  # user (red for root)
+        PS1+="\[\e[1;90m\]@\h\[\e[m\]"          # @host (Bold, Dark Gray)
+        [[ -n $prompt_context ]] &&
+            PS1+="\[\e[1;95m\]$prompt_context\[\e[m\]" # context (Bold, Bright Magenta)
+    fi
 
     # Finish the prompt
     PS1+="\\$ "                                 # $ for user, # for root
