@@ -282,6 +282,10 @@ function glow() {
     command glow --width "$(_terminal_columns)" "$@"
 }
 
+function askman() {
+    command "$HOME/.local/bin/askman" "$@"
+}
+
 # Colorize popular commands
 GRC_ALIASES=true
 if [[ -f /etc/profile.d/grc.sh ]]; then

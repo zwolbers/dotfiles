@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+
+usage() {
+    printf 'Usage: askman QUESTION...\n' >&2
+}
+
+copy_command() {
+    local clipboard_text=$1
+    local encoded
+
+    [[ -t 1 && -n $clipboard_text && ${#clipboard_text} -le 100000 ]] || return 0
+
+    if [[ -n ${TMUX:-} && -n $(type -P tmux) ]] &&
+            printf '%s' "$clipboard_text" |
+                command tmux load-buffer -w - 2>/dev/null; then
+        return 0
+    fi
+
+    [[ -w /dev/tty && -n $(type -P base64) ]] || return 0
+    encoded=$(printf '%s' "$clipboard_text" | command base64 | command tr -d '\n') ||
+        return 0
+    printf '\e]52;c;%s\a' "$encoded" >/dev/tty
+}
+
+render_answer() {
+    local answer_file=$1
+    local width
+
+    if [[ ! -t 1 || -z $(type -P glow) ]]; then
+        command cat -- "$answer_file"
+        return
+    fi
+
+    width=${COLUMNS:-}
+    if [[ ! $width =~ ^[0-9]+$ || $width -eq 0 ]]; then
+        width=$(command tput cols 2>/dev/null) || width=80
+    fi
+    command glow --width "$width" "$answer_file"
+}
+
+main() {
+    local -a pipeline_status
+    local answer_file clipboard_command codex_log codex_path codex_status model
+    local question
+
+    if [[ $# -eq 0 ]]; then
+        usage
+        return 2
+    fi
+
+    codex_path=$(type -P codex)
+    if [[ -z $codex_path ]]; then
+        printf 'Error: codex is not installed\n' >&2
+        return 1
+    fi
+
+    answer_file=$(mktemp) || return 1
+    codex_log=$(mktemp) || {
+        rm -f -- "$answer_file"
+        return 1
+    }
+    trap 'rm -f -- "$answer_file" "$codex_log"' EXIT
+
+    question=$*
+    model=${ASKMAN_MODEL:-gpt-5.6-luna}
+    {
+        printf '%s\n' \
+            'Act as a concise command-line reference assistant.' \
+            'Before answering, use the shell to inspect the relevant local documentation.' \
+            'Infer the command from the question when necessary.' \
+            'Prefer Bash help for builtins, then man pages, then COMMAND --help.' \
+            'Do not execute the target command except to request its help output.' \
+            'Base the answer on that documentation and do not invent flags or behavior.' \
+            'Say when the available documentation is insufficient.' \
+            'Use concise Markdown.' \
+            'When recommending a command, put one primary command by itself in the first fenced bash block.' \
+            'Put explanations and alternative commands outside that first block.' \
+            '' \
+            '<question>' \
+            "$question" \
+            '</question>'
+    } |
+        "$codex_path" exec \
+            --ephemeral \
+            --ignore-user-config \
+            --ignore-rules \
+            --disable hooks \
+            --skip-git-repo-check \
+            --sandbox read-only \
+            --model "$model" \
+            -c 'model_reasoning_effort="low"' \
+            -c 'approval_policy="never"' \
+            -C "${TMPDIR:-/tmp}" \
+            --color never \
+            --output-last-message "$answer_file" \
+            - >/dev/null 2>"$codex_log"
+    pipeline_status=("${PIPESTATUS[@]}")
+    codex_status=${pipeline_status[1]}
+    if [[ $codex_status -ne 0 ]]; then
+        command cat -- "$codex_log" >&2
+        return "$codex_status"
+    fi
+
+    clipboard_command=$(command awk '
+        !inside && /^```(bash|sh|shell)[[:space:]]*$/ { inside = 1; next }
+        inside && /^```[[:space:]]*$/ { exit }
+        inside { print }
+    ' "$answer_file")
+
+    render_answer "$answer_file"
+    copy_command "$clipboard_command"
+}
+
+main "$@"
