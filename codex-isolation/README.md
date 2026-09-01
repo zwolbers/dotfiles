@@ -34,6 +34,15 @@ state database, sessions, and other contents are unavailable.
 This is profile separation within the accepted same-UID threat model, not a
 defense against a deliberately hostile `codex` process.
 
+When the Remote Control daemon's default Unix socket is ready, ordinary
+session-aware commands automatically connect to it. This includes a new TUI,
+`agents`, `resume`, `fork`, `queue`, `archive`, `delete`, and `unarchive`.
+Android and terminal clients therefore share one app-server writer instead of
+contending for a rollout file. An explicit `--remote` endpoint is preserved.
+If the service is stopped, the ordinary launcher falls back to local state.
+`codex-dotfiles` never makes this automatic connection and remains a local TUI
+over its private state root.
+
 The environment is rebuilt instead of inherited. In particular, it does not
 forward `SSH_AUTH_SOCK`, `TMUX`, `DBUS_SESSION_BUS_ADDRESS`, or arbitrary API
 tokens. A validated `TERM` and optional `COLORTERM` let the Codex TUI update its
@@ -100,7 +109,7 @@ reuse stale aliased copies:
 ```sh
 cd ~/Projects/dotfiles
 make codex-isolation-package
-sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-12-any.pkg.tar
+sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-13-any.pkg.tar
 sudo codex-isolation-configure --install-standalone
 
 codex-isolationctl login --device-auth
@@ -194,6 +203,17 @@ Stop it with `codex-isolationctl remote-stop`. Re-run the acceptance test after
 Codex updates because the command remains experimental. The unit is installed
 but neither started nor enabled automatically.
 
+With that unit running, ordinary commands do not need a manual transport flag:
+
+```sh
+cd /home/codex/Projects/example
+codex
+codex resume SESSION_ID
+```
+
+Both select the default `unix://` app-server endpoint. This automatic routing
+does not apply to `codex-dotfiles`.
+
 ## Git and SSH
 
 The configurator installs the tracked, non-secret preferences from
@@ -224,7 +244,7 @@ home assets or host-specific policy changed:
 ```sh
 make codex-isolation-checksums
 make codex-isolation-package
-sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-12-any.pkg.tar
+sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-13-any.pkg.tar
 sudo codex-isolation-configure
 
 codex-isolationctl update

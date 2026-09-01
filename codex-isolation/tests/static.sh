@@ -38,6 +38,26 @@ rg -Fq 'SYSTEMD_ADJUST_TERMINAL_TITLE=0' \
     "$isolation_dir/libexec/codex-isolation-launch"
 printf 'ok   native Codex title configuration\n'
 
+rg -Fq 'app-server-control/app-server-control.sock' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq 'set -- --remote unix:// "$@"' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq 'if [[ $profile == normal && -S $normal_app_server_socket ]]' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+
+routing_function=$(sed -n \
+    '/^normal_command_uses_app_server() {$/,/^}$/p' \
+    "$isolation_dir/libexec/codex-isolation-launch")
+eval "$routing_function"
+normal_command_uses_app_server
+normal_command_uses_app_server 'start a session'
+normal_command_uses_app_server --config model='"gpt-5.6"' resume thread-id
+normal_command_uses_app_server queue --thread thread-id --message hello
+! normal_command_uses_app_server exec --json 'echo hello'
+! normal_command_uses_app_server resume thread-id --remote ws://example.invalid
+! normal_command_uses_app_server --version
+printf 'ok   normal sessions prefer the Remote app server\n'
+
 if command -v tmux >/dev/null; then
     tmux_socket=codex-isolation-test-$$
     if TMUX_TMPDIR="$temporary_dir" tmux -L "$tmux_socket" -f /dev/null \

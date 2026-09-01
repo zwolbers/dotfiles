@@ -8,6 +8,7 @@ readonly probe_command=/usr/lib/codex-isolation/codex-isolation-probe
 readonly remote_unit=codex-remote.service
 readonly normal_codex_home=/home/codex/.codex
 readonly dotfiles_codex_home=/home/codex/.codex-dotfiles
+readonly normal_app_server_socket="$normal_codex_home/app-server-control/app-server-control.sock"
 
 die() {
     printf 'error: %s\n' "$*" >&2
@@ -46,6 +47,75 @@ resolve_allowed_cwd() {
         "$allowed_root/"*) printf '%s\n' "$resolved" ;;
         *) die "$profile profile requires a working directory below $allowed_root" ;;
     esac
+}
+
+normal_command_uses_app_server() {
+    local argument
+    local skip_value=false
+
+    # Subcommands also accept --remote after their command name. Scan the
+    # complete invocation before classifying its first positional argument.
+    for argument in "$@"; do
+        case "$argument" in
+            --remote|--remote=*) return 1 ;;
+        esac
+    done
+
+    for argument in "$@"; do
+        if $skip_value; then
+            skip_value=false
+            continue
+        fi
+
+        case "$argument" in
+            # These global options consume the following argument. Keep
+            # scanning until the first prompt or subcommand is found.
+            -c|--config|--enable|--disable|--remote-auth-token-env|\
+            -m|--model|--local-provider|-p|--profile|-s|--sandbox|\
+            -C|--cd|--add-dir|-a|--ask-for-approval)
+                skip_value=true
+                ;;
+            --config=*|--enable=*|--disable=*|--remote-auth-token-env=*|\
+            --model=*|--local-provider=*|--profile=*|--sandbox=*|\
+            --cd=*|--add-dir=*|--ask-for-approval=*)
+                ;;
+
+            # Images are only meaningful to a new, resumed, forked, or
+            # queued session, so no further positional parsing is needed.
+            -i|--image|-i?*|--image=*) return 0 ;;
+
+            # These operations are implemented by the app-server API and
+            # should address the same daemon that owns Remote threads.
+            agents|resume|fork|queue|archive|delete|unarchive) return 0 ;;
+
+            # Everything else here is a local administrative, batch, or
+            # server command rather than a TUI/session client.
+            exec|e|review|login|logout|mcp|plugin|mcp-server|app-server|\
+            remote-control|completion|update|doctor|sandbox|debug|apply|a|\
+            migrate-rollouts|cloud|exec-server|features|help)
+                return 1
+                ;;
+
+            -h|--help|-V|--version) return 1 ;;
+            --) return 0 ;;
+
+            # Known flag-only global options do not decide the command.
+            --strict-config|--oss|--approve-for-me|\
+            --dangerously-bypass-approvals-and-sandbox|\
+            --dangerously-bypass-hook-trust|--search|--no-alt-screen)
+                ;;
+
+            # An unknown option is most likely a newer TUI option. Codex will
+            # still perform its own validation after the endpoint is added.
+            -*) return 0 ;;
+
+            # A non-command positional is the initial TUI prompt.
+            *) return 0 ;;
+        esac
+    done
+
+    # No subcommand means the interactive TUI.
+    return 0
 }
 
 systemd_properties() {
@@ -200,6 +270,15 @@ case ${1:-} in
         [[ $6 == -- ]] || die 'invalid CLI argument separator'
         shift 6
         cwd=$(resolve_allowed_cwd "$profile" "$requested_cwd")
+
+        # Remote Control is the single writer for ordinary project threads.
+        # When its default socket is ready, route all daemon-aware session
+        # operations through it. A stopped service naturally falls back to a
+        # local TUI. Dotfiles sessions always stay in their private state root.
+        if [[ $profile == normal && -S $normal_app_server_socket ]] &&
+                normal_command_uses_app_server "$@"; then
+            set -- --remote unix:// "$@"
+        fi
         run_transient "$profile" "$cwd" "$term" "$colorterm" "$@"
         ;;
     control)
