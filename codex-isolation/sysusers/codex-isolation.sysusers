@@ -1,0 +1,3 @@
+g codex-work -
+u codex - "Isolated Codex agent" /home/codex /usr/bin/nologin
+m codex codex-work

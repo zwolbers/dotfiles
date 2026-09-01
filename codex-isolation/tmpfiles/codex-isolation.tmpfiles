@@ -1,0 +1,10 @@
+d /home/codex 0750 codex codex-work -
+d /home/codex/Projects 2770 codex codex-work -
+d /home/codex/.codex 2770 codex codex-work -
+d /home/codex/.codex-dotfiles 2770 codex codex-work -
+d /home/codex/.ssh 0700 codex codex -
+d /home/codex/.local 0755 codex codex -
+d /home/codex/.local/bin 0755 codex codex -
+d /home/codex/.local/share 0755 codex codex -
+d /home/codex/.config 0755 codex codex -
+d /home/codex/.config/git 0755 codex codex -

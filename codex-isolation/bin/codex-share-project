@@ -1,0 +1,30 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+readonly projects_root=/home/codex/Projects
+readonly work_group=codex-work
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ $# -eq 1 ]] || die 'usage: codex-share-project /home/codex/Projects/PROJECT'
+
+if [[ $EUID -ne 0 ]] && ! id -nG | tr ' ' '\n' | grep -Fxq "$work_group"; then
+    die "the current login session is not a member of $work_group"
+fi
+
+project=$(realpath -e -- "$1") || die "project does not exist: $1"
+case "$project/" in
+    "$projects_root/"*) ;;
+    *) die "project must be below $projects_root" ;;
+esac
+
+chgrp -R "$work_group" "$project"
+find "$project" -type d -exec chmod g+rws {} +
+find "$project" -type f -exec chmod g+rw {} +
+find "$project" -type d -exec setfacl -m 'd:g::rwx,d:m::rwx' {} +
+
+printf 'shared with %s: %s\n' "$work_group" "$project"

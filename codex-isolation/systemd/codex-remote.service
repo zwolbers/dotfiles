@@ -1,0 +1,52 @@
+[Unit]
+Description=Codex Remote Control under the isolated Codex account
+Documentation=https://learn.chatgpt.com/docs/developer-commands?surface=cli#cli-codex-remote-control
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=codex
+Group=codex
+SupplementaryGroups=codex-work
+WorkingDirectory=/home/codex/Projects
+UMask=0002
+
+Environment=HOME=/home/codex
+Environment=USER=codex
+Environment=LOGNAME=codex
+Environment=SHELL=/usr/bin/bash
+Environment=CODEX_HOME=/home/codex/.codex
+Environment=PATH=/home/codex/bin:/home/codex/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/bin
+Environment=LANG=C.UTF-8
+
+ExecStart=/usr/lib/codex-isolation/codex-isolation-real remote-control start --json
+ExecStartPost=/usr/bin/test -S /home/codex/.codex/app-server-control/app-server-control.sock
+ExecStop=/usr/lib/codex-isolation/codex-isolation-real remote-control stop --json
+TimeoutStartSec=60s
+TimeoutStopSec=30s
+KillSignal=SIGINT
+
+ProtectHome=tmpfs
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+InaccessiblePaths=-/run/tailscale
+InaccessiblePaths=-/home/codex/.codex-dotfiles
+
+IPAddressAllow=100.100.100.100/32
+IPAddressAllow=fd7a:115c:a1e0::53/128
+IPAddressDeny=100.64.0.0/10
+IPAddressDeny=fd7a:115c:a1e0::/48
+
+BindPaths=/home/codex
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+approvals_reviewer = "user"
+cli_auth_credentials_store = "file"
+
+[sandbox_workspace_write]
+network_access = false
+
+[tui]
+terminal_title = ["activity", "thread-title"]
+vim_mode_default = true

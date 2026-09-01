@@ -1,0 +1,25 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+readonly launcher=/usr/lib/codex-isolation/codex-isolation-launch
+
+if [[ $# -lt 1 ]]; then
+    cat >&2 <<'EOF'
+Usage: codex-isolationctl COMMAND [ARGS...]
+
+Commands:
+  login [ARGS...]   Authenticate the isolated Codex account.
+  doctor [ARGS...]  Run the redacted Codex diagnostic report.
+  update            Update an installed standalone Codex release.
+  version           Print the selected Codex version.
+  pair [--json]     Create a short-lived Remote Control pairing code.
+  remote-start      Start the hardened Remote Control service.
+  remote-stop       Stop the Remote Control service.
+  remote-status     Show the Remote Control service status.
+  probe [PROFILE]    Smoke-test normal (default) or dotfiles isolation.
+EOF
+    exit 2
+fi
+
+exec sudo -n -- "$launcher" control "$@"

@@ -42,3 +42,9 @@ The inlined defaults and bindings are derived from these upstream projects:
 - `tmux-pain-control`: https://github.com/tmux-plugins/tmux-pain-control
 
 Clipboard integration now relies on tmux's built-in `set-clipboard external` support instead of `tmux-yank`.
+
+## Isolated Codex account
+
+The Arch package, host-specific provisioner, security model, and audit notes
+live in [`codex-isolation/`](codex-isolation/README.md). The standalone Codex
+release and runtime state remain outside Pacman's ownership.

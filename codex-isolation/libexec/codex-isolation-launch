@@ -1,0 +1,212 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+readonly config_file=/etc/codex-isolation.conf
+readonly real_codex=/usr/lib/codex-isolation/codex-isolation-real
+readonly probe_command=/usr/lib/codex-isolation/codex-isolation-probe
+readonly remote_unit=codex-remote.service
+readonly normal_codex_home=/home/codex/.codex
+readonly dotfiles_codex_home=/home/codex/.codex-dotfiles
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ $EUID -eq 0 ]] || die 'the launcher must run through sudo'
+[[ -r $config_file ]] || die "$config_file is missing"
+
+# This file is installed root-owned and contains only validated shell words.
+# shellcheck disable=SC1091
+source "$config_file"
+
+[[ ${SUDO_USER:-} == "$NORMAL_USER" ]] ||
+    die "only $NORMAL_USER may use this launcher"
+
+valid_terminal_value() {
+    [[ $1 =~ ^[A-Za-z0-9._+@:-]{0,96}$ ]]
+}
+
+resolve_allowed_cwd() {
+    local profile=$1
+    local requested=$2
+    local resolved
+    local allowed_root
+
+    resolved=$(realpath -e -- "$requested") || die "working directory does not exist: $requested"
+
+    case "$profile" in
+        normal) allowed_root=$CODEX_PROJECTS ;;
+        dotfiles) allowed_root=$DOTFILES_DIR ;;
+        *) die "unknown isolation profile: $profile" ;;
+    esac
+
+    case "$resolved/" in
+        "$allowed_root/"*) printf '%s\n' "$resolved" ;;
+        *) die "$profile profile requires a working directory below $allowed_root" ;;
+    esac
+}
+
+systemd_properties() {
+    local profile=$1
+    local codex_home
+
+    case "$profile" in
+        normal) codex_home=$normal_codex_home ;;
+        dotfiles) codex_home=$dotfiles_codex_home ;;
+        *) die "unknown isolation profile: $profile" ;;
+    esac
+
+    SYSTEMD_ARGS=(
+        --quiet
+        --wait
+        --collect
+        --service-type=exec
+        --uid="$CODEX_USER"
+        --gid="$CODEX_USER"
+        --property=SupplementaryGroups=codex-work
+        --property=ProtectHome=tmpfs
+        --property=ProtectSystem=strict
+        --property=PrivateTmp=yes
+        --property=PrivateDevices=yes
+        --property=ProtectKernelTunables=yes
+        --property=ProtectKernelModules=yes
+        --property=ProtectKernelLogs=yes
+        --property=ProtectControlGroups=yes
+        --property=NoNewPrivileges=yes
+        --property=RestrictSUIDSGID=yes
+        --property=UMask=0002
+        --property=InaccessiblePaths=-/run/tailscale
+        --property='IPAddressAllow=100.100.100.100/32 fd7a:115c:a1e0::53/128'
+        --property='IPAddressDeny=100.64.0.0/10 fd7a:115c:a1e0::/48'
+        --property=BindPaths=/home/codex
+        --setenv=HOME=/home/codex
+        --setenv=USER=codex
+        --setenv=LOGNAME=codex
+        --setenv=SHELL=/usr/bin/bash
+        --setenv="CODEX_HOME=$codex_home"
+        --setenv="NORMAL_HOME=$NORMAL_HOME"
+        --setenv="DOTFILES_DIR=$DOTFILES_DIR"
+        --setenv=PATH=/home/codex/bin:/home/codex/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/bin
+        --setenv=LANG=C.UTF-8
+    )
+
+    # Remote Control and ordinary project sessions must not discover or open
+    # dotfiles threads. The dotfiles profile deliberately uses its own state
+    # root because Codex's local app-server daemon is shared per CODEX_HOME.
+    if [[ $profile == normal ]]; then
+        SYSTEMD_ARGS+=(--property="InaccessiblePaths=-$dotfiles_codex_home")
+    fi
+}
+
+run_transient() {
+    local profile=$1
+    local cwd=$2
+    local term=$3
+    local colorterm=$4
+    shift 4
+
+    valid_terminal_value "$term" || die "invalid TERM value: $term"
+    valid_terminal_value "$colorterm" || die "invalid COLORTERM value"
+
+    systemd_properties "$profile"
+    SYSTEMD_ARGS+=(--working-directory="$cwd" --setenv="TERM=$term")
+
+    if [[ -n $colorterm ]]; then
+        SYSTEMD_ARGS+=(--setenv="COLORTERM=$colorterm")
+    fi
+    if [[ $profile == dotfiles ]]; then
+        SYSTEMD_ARGS+=(--property="BindPaths=$DOTFILES_DIR")
+    fi
+    set -- "$real_codex" "$@"
+
+    if [[ -t 0 && -t 1 ]]; then
+        SYSTEMD_ARGS+=(--pty)
+    else
+        SYSTEMD_ARGS+=(--pipe)
+    fi
+
+    # systemd-run --pty otherwise prefixes the terminal title with a yellow
+    # circle for the lifetime of the transient unit. Codex owns OSC titles.
+    export SYSTEMD_ADJUST_TERMINAL_TITLE=0
+    exec systemd-run "${SYSTEMD_ARGS[@]}" -- "$@"
+}
+
+run_control_command() {
+    local command=${1:-}
+    shift || true
+
+    case "$command" in
+        remote-start)
+            [[ $# -eq 0 ]] || die 'remote-start takes no arguments'
+            exec systemctl start "$remote_unit"
+            ;;
+        remote-stop)
+            [[ $# -eq 0 ]] || die 'remote-stop takes no arguments'
+            exec systemctl stop "$remote_unit"
+            ;;
+        remote-status)
+            [[ $# -eq 0 ]] || die 'remote-status takes no arguments'
+            exec systemctl status --no-pager "$remote_unit"
+            ;;
+        login)
+            run_transient normal "$CODEX_PROJECTS" xterm-256color '' login "$@"
+            ;;
+        doctor)
+            run_transient normal "$CODEX_PROJECTS" xterm-256color '' doctor "$@"
+            ;;
+        update)
+            [[ $# -eq 0 ]] || die 'update takes no arguments'
+            run_transient normal "$CODEX_PROJECTS" xterm-256color '' update
+            ;;
+        version)
+            [[ $# -eq 0 ]] || die 'version takes no arguments'
+            run_transient normal "$CODEX_PROJECTS" xterm-256color '' --version
+            ;;
+        pair)
+            if [[ $# -gt 1 ]] || [[ $# -eq 1 && $1 != --json ]]; then
+                die 'pair accepts only --json'
+            fi
+            run_transient normal "$CODEX_PROJECTS" xterm-256color '' remote-control pair "$@"
+            ;;
+        probe)
+            [[ $# -le 1 ]] || die 'probe accepts only normal or dotfiles'
+            probe_profile=${1:-normal}
+            [[ $probe_profile == normal || $probe_profile == dotfiles ]] ||
+                die 'probe profile must be normal or dotfiles'
+            systemd_properties "$probe_profile"
+            probe_cwd=$CODEX_PROJECTS
+            if [[ $probe_profile == dotfiles ]]; then
+                SYSTEMD_ARGS+=(--property="BindPaths=$DOTFILES_DIR")
+                probe_cwd=$DOTFILES_DIR
+            fi
+            exec systemd-run "${SYSTEMD_ARGS[@]}" --pipe \
+                --working-directory="$probe_cwd" -- "$probe_command" "$probe_profile"
+            ;;
+        *)
+            die 'unknown control command; run codex-isolationctl without arguments for help'
+            ;;
+    esac
+}
+
+case ${1:-} in
+    cli)
+        [[ $# -ge 6 ]] || die 'invalid CLI launcher invocation'
+        profile=$2
+        requested_cwd=$3
+        term=$4
+        colorterm=$5
+        [[ $6 == -- ]] || die 'invalid CLI argument separator'
+        shift 6
+        cwd=$(resolve_allowed_cwd "$profile" "$requested_cwd")
+        run_transient "$profile" "$cwd" "$term" "$colorterm" "$@"
+        ;;
+    control)
+        shift
+        run_control_command "$@"
+        ;;
+    *)
+        die 'invalid launcher mode'
+        ;;
+esac

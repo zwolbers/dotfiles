@@ -1,2 +1,17 @@
 /home/.bashrc.local
 /home/.config/git/config.local
+/codex-isolation/dist/
+/codex-isolation/src/
+/codex-isolation/pkg/
+/codex-isolation/codex-isolation-configure
+/codex-isolation/codex-isolationctl
+/codex-isolation/codex-launch
+/codex-isolation/codex-share-project
+/codex-isolation/codex-isolation-launch
+/codex-isolation/codex-isolation-probe
+/codex-isolation/codex-isolation-real
+/codex-isolation/codex-remote.service
+/codex-isolation/codex-isolation.sysusers
+/codex-isolation/codex-isolation.tmpfiles
+/codex-isolation/git-config
+/codex-isolation/config.toml

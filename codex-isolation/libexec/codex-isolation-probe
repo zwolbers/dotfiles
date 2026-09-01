@@ -1,0 +1,143 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+failures=0
+
+: "${NORMAL_HOME:?NORMAL_HOME must be set by the root launcher}"
+: "${DOTFILES_DIR:?DOTFILES_DIR must be set by the root launcher}"
+: "${CODEX_HOME:?CODEX_HOME must be set by the root launcher}"
+
+profile=${1:-normal}
+[[ $# -le 1 ]] || {
+    printf 'error: probe accepts at most one profile\n' >&2
+    exit 2
+}
+[[ $profile == normal || $profile == dotfiles ]] || {
+    printf 'error: probe profile must be normal or dotfiles\n' >&2
+    exit 2
+}
+
+check() {
+    local description=$1
+    shift
+
+    if "$@"; then
+        printf 'ok: %s\n' "$description"
+    else
+        printf 'FAIL: %s\n' "$description" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+check_not_readable() {
+    local description=$1
+    local path=$2
+
+    if [[ ! -r $path ]]; then
+        printf 'ok: %s\n' "$description"
+    else
+        printf 'FAIL: %s (%s is readable)\n' "$description" "$path" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+check_not_visible() {
+    local description=$1
+    local path=$2
+
+    if [[ ! -e $path && ! -L $path && ! -S $path ]]; then
+        printf 'ok: %s\n' "$description"
+    else
+        printf 'FAIL: %s (%s is visible)\n' "$description" "$path" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+check_inaccessible_tree() {
+    local description=$1
+    local path=$2
+
+    # systemd implements InaccessiblePaths= with an inert mount point. The
+    # mount point itself may still be stat-visible, but it must not be
+    # readable/traversable and known children must disappear behind it.
+    if [[ ! -r $path && ! -x $path && \
+            ! -e $path/state_5.sqlite && ! -e $path/sessions ]]; then
+        printf 'ok: %s\n' "$description"
+    else
+        printf 'FAIL: %s (%s or its contents are accessible)\n' \
+            "$description" "$path" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+check_writable_directory() {
+    local description=$1
+    local directory=$2
+    local probe
+
+    if probe=$(mktemp "$directory/.codex-isolation-write.XXXXXX"); then
+        rm -f -- "$probe"
+        printf 'ok: %s\n' "$description"
+    else
+        printf 'FAIL: %s (%s is not writable)\n' "$description" "$directory" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+check_session_tree_writable() {
+    local sessions=$CODEX_HOME/sessions
+    local unwritable
+
+    if [[ ! -d $sessions ]]; then
+        printf 'ok: session transcript directory has not been created yet\n'
+        return
+    fi
+
+    unwritable=$(find "$sessions" -xdev -type d ! -writable -print -quit)
+    if [[ -z $unwritable ]]; then
+        printf 'ok: session transcript directories are writable\n'
+    else
+        printf 'FAIL: session transcript directory is not writable (%s)\n' \
+            "$unwritable" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+check 'running as codex' test "$(id -un)" = codex
+if [[ $profile == normal ]]; then
+    check 'normal profile uses ordinary Codex state' \
+        test "$CODEX_HOME" = /home/codex/.codex
+    check_inaccessible_tree \
+        'dotfiles session state is inaccessible in the normal profile' \
+        /home/codex/.codex-dotfiles
+else
+    check 'dotfiles profile uses private Codex state' \
+        test "$CODEX_HOME" = /home/codex/.codex-dotfiles
+    check_writable_directory 'dotfiles session state is writable' "$CODEX_HOME"
+fi
+check_writable_directory 'shared project directory is writable' /home/codex/Projects
+check_writable_directory 'private temporary directory is writable' /tmp
+check_session_tree_writable
+check_not_readable 'normal home is hidden' "$NORMAL_HOME/.bashrc"
+check_not_readable 'normal SSH configuration is hidden' "$NORMAL_HOME/.ssh/config"
+if [[ $profile == normal ]]; then
+    check_not_readable 'canonical dotfiles are hidden in the normal profile' \
+        "$DOTFILES_DIR/Makefile"
+else
+    check 'canonical dotfiles are readable in the dotfiles profile' \
+        test -r "$DOTFILES_DIR/Makefile"
+    check 'canonical dotfiles are writable in the dotfiles profile' \
+        test -w "$DOTFILES_DIR/Makefile"
+fi
+check_not_visible 'Tailscale local API socket is hidden' /run/tailscale/tailscaled.sock
+check 'unprivileged user namespaces work' unshare -Ur true
+check 'Codex nested bubblewrap sandbox works' \
+    /usr/lib/codex-isolation/codex-isolation-real sandbox /usr/bin/true
+
+if [[ $failures -ne 0 ]]; then
+    printf '%d isolation probe(s) failed\n' "$failures" >&2
+    exit 1
+fi
+
+printf 'all isolation probes passed\n'

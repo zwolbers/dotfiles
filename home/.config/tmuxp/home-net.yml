@@ -1,5 +1,5 @@
 session_name: home-net
-start_directory: ~/Projects/home-net/
+start_directory: /home/codex/Projects/home-net/
 
 windows:
   - window_name: edit

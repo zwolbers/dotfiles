@@ -1,0 +1,117 @@
+pkgname=codex-isolation
+pkgver=0.1.0
+pkgrel=12
+pkgdesc='Host-native isolation policy and launchers for OpenAI Codex'
+arch=('any')
+url='https://github.com/zwolbers/dotfiles'
+license=('custom:personal')
+options=('!debug')
+depends=(
+    'acl'
+    'bash'
+    'bubblewrap'
+    'coreutils'
+    'curl'
+    'findutils'
+    'git'
+    'grep'
+    'openssh'
+    'ripgrep'
+    'shadow'
+    'sudo'
+    'systemd'
+    'util-linux'
+)
+checkdepends=('python')
+backup=('etc/codex/config.toml')
+source=(
+    "codex-isolation-configure::file://$startdir/install.sh"
+    "codex-isolationctl::file://$startdir/bin/codex-isolationctl"
+    "codex-launch::file://$startdir/bin/codex-launch"
+    "codex-share-project::file://$startdir/bin/codex-share-project"
+    "codex-isolation-launch::file://$startdir/libexec/codex-isolation-launch"
+    "codex-isolation-probe::file://$startdir/libexec/codex-isolation-probe"
+    "codex-isolation-real::file://$startdir/libexec/codex-isolation-real"
+    "codex-remote.service::file://$startdir/systemd/codex-remote.service"
+    "codex-isolation.sysusers::file://$startdir/sysusers/codex-isolation.sysusers"
+    "codex-isolation.tmpfiles::file://$startdir/tmpfiles/codex-isolation.tmpfiles"
+    "git-config::file://$startdir/../home/.config/git/config"
+    "config.toml::file://$startdir/../codex/.codex/config.toml"
+)
+sha256sums=('536f389fd913f4490ab37762961a906ac04ffd205dbf7d4c0b926ca2ee0f6732'
+            '2e900522f808a4070fef40fd471fe1466ccf111a07d790e987b020440e80c13f'
+            '227bd2d1f20dbbaff1dd9e7b5ea6a1330bf6d5debbe9c0dd3fc942de2cf2b3aa'
+            'a5475416ef9e04ffe24b77e10c75f5ca77251a2ec32fdec8fddc2b5c0b01b370'
+            'd7dda25de566b31263013a5c7b0cad868474f52936daa344689c06373491c1f8'
+            '67c0668cd12710bd02514ca5395fc0d285e7fc7f4fa4a6af6c64711d917346de'
+            'd587efa17505db9657b3e823c17fe6e5ac81e36b4515d86b4923f54acacec880'
+            '46473ca4a214e09765ae1beb19b6b0fbe4be4f06def83a262f5d80d6eb3e29d1'
+            '6a38697e9a6053c8e537260ace120656c9fdc115265c91e3f191def3c8433735'
+            '03c44deb29b39cd06e5427d0cfb5e3bbb712033f4e76044743db1f81f98b528d'
+            'ebe76f047f7b1030148fa842c0f9d66b71e6c349a62b0c653009a00fb712a5d0'
+            'c240f49c47a65513106f664b6290f82c544894a77d052d6386b0411edb191fed')
+
+check() {
+    local entry cached original
+    local -a source_pairs=(
+        'codex-isolation-configure|install.sh'
+        'codex-isolationctl|bin/codex-isolationctl'
+        'codex-launch|bin/codex-launch'
+        'codex-share-project|bin/codex-share-project'
+        'codex-isolation-launch|libexec/codex-isolation-launch'
+        'codex-isolation-probe|libexec/codex-isolation-probe'
+        'codex-isolation-real|libexec/codex-isolation-real'
+        'codex-remote.service|systemd/codex-remote.service'
+        'codex-isolation.sysusers|sysusers/codex-isolation.sysusers'
+        'codex-isolation.tmpfiles|tmpfiles/codex-isolation.tmpfiles'
+        'git-config|../home/.config/git/config'
+        'config.toml|../codex/.codex/config.toml'
+    )
+
+    # makepkg caches aliased file:// sources in SRCDEST. Refuse to package a
+    # cached copy that no longer matches its canonical dotfiles source.
+    for entry in "${source_pairs[@]}"; do
+        IFS='|' read -r cached original <<<"$entry"
+        cmp -s -- "$cached" "$startdir/$original" || {
+            printf 'stale package source: %s (expected %s)\n' \
+                "$cached" "$startdir/$original" >&2
+            return 1
+        }
+    done
+
+    bash -n \
+        codex-isolation-configure \
+        codex-isolationctl \
+        codex-launch \
+        codex-share-project \
+        codex-isolation-launch \
+        codex-isolation-probe \
+        codex-isolation-real
+    test "$(git config --file git-config --get user.name)" = 'Zach Wolbers'
+    test "$(git config --file git-config --get include.path)" = config.local
+    python -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' config.toml
+}
+
+package() {
+    install -Dm0755 codex-isolation-configure \
+        "$pkgdir/usr/bin/codex-isolation-configure"
+    install -Dm0755 codex-isolationctl "$pkgdir/usr/bin/codex-isolationctl"
+    install -Dm0755 codex-launch "$pkgdir/usr/bin/codex-isolated"
+    install -Dm0755 codex-launch "$pkgdir/usr/bin/codex-dotfiles"
+    install -Dm0755 codex-share-project "$pkgdir/usr/bin/codex-share-project"
+    install -Dm0755 codex-isolation-launch \
+        "$pkgdir/usr/lib/codex-isolation/codex-isolation-launch"
+    install -Dm0755 codex-isolation-probe \
+        "$pkgdir/usr/lib/codex-isolation/codex-isolation-probe"
+    install -Dm0755 codex-isolation-real \
+        "$pkgdir/usr/lib/codex-isolation/codex-isolation-real"
+    install -Dm0644 codex-remote.service \
+        "$pkgdir/usr/lib/systemd/system/codex-remote.service"
+    install -Dm0644 codex-isolation.sysusers \
+        "$pkgdir/usr/lib/sysusers.d/codex-isolation.conf"
+    install -Dm0644 codex-isolation.tmpfiles \
+        "$pkgdir/usr/lib/tmpfiles.d/codex-isolation.conf"
+    install -Dm0644 config.toml "$pkgdir/etc/codex/config.toml"
+
+    install -Dm0644 git-config "$pkgdir/usr/share/codex-isolation/git-config"
+}

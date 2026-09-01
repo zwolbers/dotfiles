@@ -1,5 +1,5 @@
 session_name: mindustry
-start_directory: ~/Projects/mindustry/
+start_directory: /home/codex/Projects/mindustry/
 
 windows:
   - window_name: edit

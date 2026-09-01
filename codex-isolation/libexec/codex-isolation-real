@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+readonly standalone_codex=/home/codex/.local/bin/codex
+readonly arch_codex=/usr/bin/codex
+
+if [[ -x $standalone_codex ]]; then
+    exec "$standalone_codex" "$@"
+fi
+
+if [[ -x $arch_codex ]]; then
+    exec "$arch_codex" "$@"
+fi
+
+printf '%s\n' \
+    'error: no Codex binary found; install the standalone release or the transient openai-codex package' >&2
+exit 127

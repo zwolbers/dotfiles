@@ -1,0 +1,54 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+# Installed under codex-isolated, codex-dotfiles, and eventually codex.
+# codex-isolation-launch is the only sudo-authorized entry point.
+readonly program_name=${0##*/}
+readonly launcher=/usr/lib/codex-isolation/codex-isolation-launch
+readonly real_codex=/usr/lib/codex-isolation/codex-isolation-real
+
+if [[ $(id -un) == codex ]]; then
+    exec "$real_codex" "$@"
+fi
+
+case "$program_name" in
+    codex-dotfiles)
+        profile=dotfiles
+        ;;
+    codex|codex-isolated)
+        profile=normal
+        ;;
+    *)
+        printf 'error: unsupported Codex launcher name: %s\n' "$program_name" >&2
+        exit 2
+        ;;
+esac
+
+tmux_status=0
+if [[ -n ${TMUX:-} ]]; then
+    tmux_status=1
+fi
+
+term=${TERM:-xterm-256color}
+colorterm=${COLORTERM:-}
+physical_cwd=$(pwd -P)
+
+codex_pane_marked=0
+clear_codex_pane_marker() {
+    if [[ $codex_pane_marked -eq 1 ]]; then
+        command tmux set-option -p -u -t "$TMUX_PANE" \
+            @codex-title-active 2>/dev/null || true
+    fi
+}
+
+if [[ $tmux_status -eq 1 && -n ${TMUX_PANE:-} ]] &&
+        command -v tmux >/dev/null &&
+        command tmux set-option -p -t "$TMUX_PANE" \
+            @codex-title-active 1 2>/dev/null; then
+    codex_pane_marked=1
+    trap clear_codex_pane_marker EXIT
+fi
+
+sudo -n -- "$launcher" cli "$profile" "$physical_cwd" \
+    "$term" "$colorterm" -- "$@"
