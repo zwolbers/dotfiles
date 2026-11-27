@@ -210,6 +210,7 @@ dotfiles_ssh_modes_are_safe() {
 check_installation() {
     local failures=0
     local path
+    local socket_dir
 
     check() {
         local description=$1
@@ -224,12 +225,25 @@ check_installation() {
 
     check 'codex-isolation package is installed' package_is_installed
     check 'isolated account exists' id "$CODEX_USER"
+    socket_dir="/tmp/codex-daemon-$(id -u "$CODEX_USER")"
+    check 'app-server socket directory is private and owned by codex' \
+        test "$(stat -c '%a:%U' -- "$socket_dir" 2>/dev/null)" = "700:$CODEX_USER"
+    check 'Remote Control shares the app-server socket directory' \
+        grep -Fqx "BindPaths=$socket_dir" \
+        /etc/systemd/system/codex-remote.service.d/socket-directory.conf
+    check 'app-server socket directory is recreated at boot' \
+        grep -Fqx "d $socket_dir 0700 $CODEX_USER $CODEX_USER -" \
+        /etc/tmpfiles.d/codex-isolation-sockets.conf
     check 'shared group exists' getent group "$WORK_GROUP"
     check 'normal user belongs to shared group' user_in_group "$normal_user" "$WORK_GROUP"
     check 'isolated user belongs to shared group' user_in_group "$CODEX_USER" "$WORK_GROUP"
     check 'project root exists' test -d "$CODEX_PROJECTS"
     check 'dotfiles-only Codex state exists' test -d "$CODEX_DOTFILES_STATE"
     check 'root policy exists' test -r /etc/codex/config.toml
+    check 'managed update policy exists' test -r /etc/codex/requirements.toml
+    check 'automatic Codex updates are disabled' \
+        grep -Fqx 'check_for_update_on_startup = false' \
+        /etc/codex/requirements.toml
     check 'isolation configuration exists' test -r /etc/codex-isolation.conf
     check 'packaged Remote Control unit exists' \
         test -r /usr/lib/systemd/system/codex-remote.service
@@ -531,6 +545,21 @@ chmod 0440 "$temporary_dir/codex-isolation.sudoers"
 visudo -cf "$temporary_dir/codex-isolation.sudoers"
 install -o root -g root -m 0440 "$temporary_dir/codex-isolation.sudoers" \
     /etc/sudoers.d/codex-isolation
+
+# Newer Codex releases shorten the default control socket with a symlink to
+# /tmp/codex-daemon-UID. Bind only that directory across private /tmp mounts.
+# The UID is host-specific, so generate these rules after account validation.
+socket_dir="/tmp/codex-daemon-$(id -u "$CODEX_USER")"
+require_real_directory_or_absent "$socket_dir"
+printf 'd %s 0700 %s %s -\n' "$socket_dir" "$CODEX_USER" "$CODEX_USER" \
+    >"$temporary_dir/codex-isolation-sockets.conf"
+install -o root -g root -m 0644 "$temporary_dir/codex-isolation-sockets.conf" \
+    /etc/tmpfiles.d/codex-isolation-sockets.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/codex-isolation-sockets.conf
+printf '[Service]\nBindPaths=%s\n' "$socket_dir" \
+    >"$temporary_dir/socket-directory.conf"
+install -D -o root -g root -m 0644 "$temporary_dir/socket-directory.conf" \
+    /etc/systemd/system/codex-remote.service.d/socket-directory.conf
 
 systemctl daemon-reload
 

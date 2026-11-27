@@ -24,6 +24,8 @@ printf 'ok   Bash syntax\n'
 
 python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' \
     "$repo_dir/codex/.codex/config.toml"
+python3 -c 'import sys, tomllib; data = tomllib.load(open(sys.argv[1], "rb")); assert data["check_for_update_on_startup"] is False' \
+    "$isolation_dir/requirements.toml"
 rg -Fq 'terminal_title = ["activity", "thread-title"]' \
     "$repo_dir/codex/.codex/config.toml"
 if rg -n 'tui\.terminal_title=\[\]|CODEX_TMUX_STATUS' \
@@ -40,7 +42,7 @@ printf 'ok   native Codex title configuration\n'
 
 rg -Fq 'app-server-control/app-server-control.sock' \
     "$isolation_dir/libexec/codex-isolation-launch"
-rg -Fq 'set -- --remote unix:// "$@"' \
+rg -Fq 'set -- --remote unix:// -C "$cwd" "$@"' \
     "$isolation_dir/libexec/codex-isolation-launch"
 rg -Fq 'if [[ $profile == normal && -S $normal_app_server_socket ]]' \
     "$isolation_dir/libexec/codex-isolation-launch"
@@ -49,6 +51,10 @@ routing_function=$(sed -n \
     '/^normal_command_uses_app_server() {$/,/^}$/p' \
     "$isolation_dir/libexec/codex-isolation-launch")
 eval "$routing_function"
+cwd_function=$(sed -n \
+    '/^command_has_explicit_cwd() {$/,/^}$/p' \
+    "$isolation_dir/libexec/codex-isolation-launch")
+eval "$cwd_function"
 normal_command_uses_app_server
 normal_command_uses_app_server 'start a session'
 normal_command_uses_app_server --config model='"gpt-5.6"' resume thread-id
@@ -56,6 +62,11 @@ normal_command_uses_app_server queue --thread thread-id --message hello
 ! normal_command_uses_app_server exec --json 'echo hello'
 ! normal_command_uses_app_server resume thread-id --remote ws://example.invalid
 ! normal_command_uses_app_server --version
+command_has_explicit_cwd -C /home/codex/Projects/example resume thread-id
+command_has_explicit_cwd -C/home/codex/Projects/example resume thread-id
+command_has_explicit_cwd --cd /home/codex/Projects/example resume thread-id
+command_has_explicit_cwd --cd=/home/codex/Projects/example resume thread-id
+! command_has_explicit_cwd --config model='"gpt-5.6"' resume thread-id
 printf 'ok   normal sessions prefer the Remote app server\n'
 
 if command -v tmux >/dev/null; then
@@ -97,6 +108,14 @@ rg -Fq 'git config --global --includes --get "$key"' \
     "$isolation_dir/install.sh"
 printf 'ok   TOML and Git config syntax\n'
 
+rg -Fq 'systemctl stop "$remote_unit"' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq 'run_transient_and_return normal "$CODEX_PROJECTS"' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq 'systemctl start "$remote_unit"' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+printf 'ok   centrally managed Codex updates\n'
+
 sed -e 's#^ExecStart=.*#ExecStart=/usr/bin/true#' \
     -e 's#^User=.*#User=65534#' \
     -e 's#^Group=.*#Group=65534#' \
@@ -128,6 +147,12 @@ printf 'ok   normal username remains detected/configured\n'
 
 rg -q -- '--property=ProtectHome=tmpfs' \
     "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq 'readonly app_server_socket_dir="/tmp/codex-daemon-$(id -u "$CODEX_USER")"' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq -- '--property="BindPaths=$app_server_socket_dir"' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -Fq "printf '[Service]\\nBindPaths=%s\\n'" "$isolation_dir/install.sh"
+rg -Fq "printf 'd %s 0700 %s %s -\\n'" "$isolation_dir/install.sh"
 rg -q '^ProtectHome=tmpfs$' "$isolation_dir/systemd/codex-remote.service"
 rg -q 'IPAddressDeny=100\.64\.0\.0/10' \
     "$isolation_dir/libexec/codex-isolation-launch" \

@@ -19,7 +19,11 @@ than Pacman-owned files.
 | Remote Control service | `/home/codex/Projects` | `/home/codex/.codex` | hidden |
 
 Every mode runs as `codex`, binds `/home/codex` read/write, and gets a private
-`/tmp`. `ProtectHome=tmpfs` hides other home directories. `ProtectSystem=strict`
+`/tmp`. Only `/tmp/codex-daemon-<codex-uid>` is bound from the host into each
+mode, so Codex's shortened Unix socket symlinks resolve across sessions. This
+directory is owned by `codex` with mode `0700`; socket names still depend on
+the profile's separate `CODEX_HOME`. `ProtectHome=tmpfs` hides other home
+directories. `ProtectSystem=strict`
 makes the system tree read-only, while the project/home bind remains writable.
 The outer profile deliberately avoids syscall filters, namespace restrictions,
 and PID isolation so Codex's own bubblewrap sandbox continues to work.
@@ -109,7 +113,7 @@ reuse stale aliased copies:
 ```sh
 cd ~/Projects/dotfiles
 make codex-isolation-package
-sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-13-any.pkg.tar
+sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-16-any.pkg.tar
 sudo codex-isolation-configure --install-standalone
 
 codex-isolationctl login --device-auth
@@ -203,6 +207,15 @@ Stop it with `codex-isolationctl remote-stop`. Re-run the acceptance test after
 Codex updates because the command remains experimental. The unit is installed
 but neither started nor enabled automatically.
 
+If pairing reports a missing `app-server-control.sock` while the service is
+active, check whether that path is a symlink into `/tmp/codex-daemon-<uid>`.
+Codex 0.167.0 uses that location, which separate private `/tmp` mounts hide
+unless the socket directory is bound into both environments. The configurator
+creates a host-specific systemd drop-in and a tmpfiles rule for this bind.
+After upgrading from an older isolation package, run
+`sudo codex-isolation-configure`, then restart the existing service with
+`sudo systemctl restart codex-remote.service` before pairing again.
+
 With that unit running, ordinary commands do not need a manual transport flag:
 
 ```sh
@@ -212,7 +225,24 @@ codex resume SESSION_ID
 ```
 
 Both select the default `unix://` app-server endpoint. This automatic routing
-does not apply to `codex-dotfiles`.
+also passes the launcher's validated current directory with `-C`, preventing
+the persistent app server's `/home/codex/Projects` working directory from
+becoming the workspace for a repository session. An explicit `-C`/`--cd`
+override is preserved. Automatic routing does not apply to `codex-dotfiles`.
+
+The package installs `/etc/codex/requirements.toml` with
+`check_for_update_on_startup = false`. This keeps the standalone managed
+updater from replacing and restarting the persistent daemon during an active
+turn; portable preferences remain unchanged. Apply an update deliberately with:
+
+```sh
+codex-isolationctl update
+```
+
+If Remote Control is active, this command stops it before running the official
+standalone update and restores it afterward. If the update fails, it still
+attempts to restore the previously active service. A service that was already
+inactive remains inactive.
 
 ## Git and SSH
 
@@ -244,7 +274,7 @@ home assets or host-specific policy changed:
 ```sh
 make codex-isolation-checksums
 make codex-isolation-package
-sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-13-any.pkg.tar
+sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-16-any.pkg.tar
 sudo codex-isolation-configure
 
 codex-isolationctl update

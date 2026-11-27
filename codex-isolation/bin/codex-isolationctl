@@ -11,7 +11,7 @@ Usage: codex-isolationctl COMMAND [ARGS...]
 Commands:
   login [ARGS...]   Authenticate the isolated Codex account.
   doctor [ARGS...]  Run the redacted Codex diagnostic report.
-  update            Update an installed standalone Codex release.
+  update            Stop Remote if active, update Codex, then restore Remote.
   version           Print the selected Codex version.
   pair [--json]     Create a short-lived Remote Control pairing code.
   remote-start      Start the hardened Remote Control service.

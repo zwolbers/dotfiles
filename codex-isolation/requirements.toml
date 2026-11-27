@@ -1,0 +1,3 @@
+# The isolation package centrally manages standalone Codex updates so a
+# persistent Remote Control daemon is never restarted during an active turn.
+check_for_update_on_startup = false

@@ -25,6 +25,8 @@ source "$config_file"
 [[ ${SUDO_USER:-} == "$NORMAL_USER" ]] ||
     die "only $NORMAL_USER may use this launcher"
 
+readonly app_server_socket_dir="/tmp/codex-daemon-$(id -u "$CODEX_USER")"
+
 valid_terminal_value() {
     [[ $1 =~ ^[A-Za-z0-9._+@:-]{0,96}$ ]]
 }
@@ -118,6 +120,18 @@ normal_command_uses_app_server() {
     return 0
 }
 
+command_has_explicit_cwd() {
+    local argument
+
+    for argument in "$@"; do
+        case "$argument" in
+            -C|--cd|-C?*|--cd=*) return 0 ;;
+        esac
+    done
+
+    return 1
+}
+
 systemd_properties() {
     local profile=$1
     local codex_home
@@ -139,6 +153,7 @@ systemd_properties() {
         --property=ProtectHome=tmpfs
         --property=ProtectSystem=strict
         --property=PrivateTmp=yes
+        --property="BindPaths=$app_server_socket_dir"
         --property=PrivateDevices=yes
         --property=ProtectKernelTunables=yes
         --property=ProtectKernelModules=yes
@@ -170,7 +185,7 @@ systemd_properties() {
     fi
 }
 
-run_transient() {
+prepare_transient() {
     local profile=$1
     local cwd=$2
     local term=$3
@@ -189,7 +204,7 @@ run_transient() {
     if [[ $profile == dotfiles ]]; then
         SYSTEMD_ARGS+=(--property="BindPaths=$DOTFILES_DIR")
     fi
-    set -- "$real_codex" "$@"
+    CODEX_COMMAND=("$real_codex" "$@")
 
     if [[ -t 0 && -t 1 ]]; then
         SYSTEMD_ARGS+=(--pty)
@@ -200,7 +215,16 @@ run_transient() {
     # systemd-run --pty otherwise prefixes the terminal title with a yellow
     # circle for the lifetime of the transient unit. Codex owns OSC titles.
     export SYSTEMD_ADJUST_TERMINAL_TITLE=0
-    exec systemd-run "${SYSTEMD_ARGS[@]}" -- "$@"
+}
+
+run_transient() {
+    prepare_transient "$@"
+    exec systemd-run "${SYSTEMD_ARGS[@]}" -- "${CODEX_COMMAND[@]}"
+}
+
+run_transient_and_return() {
+    prepare_transient "$@"
+    systemd-run "${SYSTEMD_ARGS[@]}" -- "${CODEX_COMMAND[@]}"
 }
 
 run_control_command() {
@@ -228,7 +252,26 @@ run_control_command() {
             ;;
         update)
             [[ $# -eq 0 ]] || die 'update takes no arguments'
-            run_transient normal "$CODEX_PROJECTS" xterm-256color '' update
+            remote_was_active=false
+            update_status=0
+            restart_status=0
+
+            if systemctl is-active --quiet "$remote_unit"; then
+                remote_was_active=true
+                printf 'Stopping Remote Control before updating Codex...\n' >&2
+                systemctl stop "$remote_unit"
+            fi
+
+            run_transient_and_return normal "$CODEX_PROJECTS" \
+                xterm-256color '' update || update_status=$?
+
+            if $remote_was_active; then
+                printf 'Restoring Remote Control after the update...\n' >&2
+                systemctl start "$remote_unit" || restart_status=$?
+            fi
+
+            [[ $update_status -eq 0 ]] || return "$update_status"
+            return "$restart_status"
             ;;
         version)
             [[ $# -eq 0 ]] || die 'version takes no arguments'
@@ -277,7 +320,15 @@ case ${1:-} in
         # local TUI. Dotfiles sessions always stay in their private state root.
         if [[ $profile == normal && -S $normal_app_server_socket ]] &&
                 normal_command_uses_app_server "$@"; then
-            set -- --remote unix:// "$@"
+            # A remote client otherwise inherits the persistent app server's
+            # working directory instead of the directory where the user
+            # launched Codex. Preserve an explicit override; otherwise pass
+            # the already validated client directory to the app server.
+            if command_has_explicit_cwd "$@"; then
+                set -- --remote unix:// "$@"
+            else
+                set -- --remote unix:// -C "$cwd" "$@"
+            fi
         fi
         run_transient "$profile" "$cwd" "$term" "$colorterm" "$@"
         ;;
