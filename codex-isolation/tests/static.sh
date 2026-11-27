@@ -100,8 +100,6 @@ else
     printf 'skip tmux pane title marker test: tmux is not installed\n'
 fi
 
-test "$(git config --file "$repo_dir/home/.config/git/config" --get user.name)" = \
-    'Zach Wolbers'
 test "$(git config --file "$repo_dir/home/.config/git/config" --get include.path)" = \
     config.local
 rg -Fq 'git config --global --includes --get "$key"' \

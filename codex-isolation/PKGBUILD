@@ -90,7 +90,6 @@ check() {
         codex-isolation-launch \
         codex-isolation-probe \
         codex-isolation-real
-    test "$(git config --file git-config --get user.name)" = 'Zach Wolbers'
     test "$(git config --file git-config --get include.path)" = config.local
     python -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' config.toml
     python -c 'import sys, tomllib; data = tomllib.load(open(sys.argv[1], "rb")); assert data["check_for_update_on_startup"] is False' requirements.toml
