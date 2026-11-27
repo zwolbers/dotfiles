@@ -28,6 +28,18 @@ makes the system tree read-only, while the project/home bind remains writable.
 The outer profile deliberately avoids syscall filters, namespace restrictions,
 and PID isolation so Codex's own bubblewrap sandbox continues to work.
 
+`NoNewPrivileges=yes` prevents processes from gaining privileges through
+setuid/setgid executables or file capabilities. Leave `RestrictSUIDSGID`
+disabled: its syscall filter blocks `openat2()`, which modern bubblewrap
+requires. With that filter enabled, even a sandboxed `pwd` can fail with
+`bwrap: Can't open source /: Function not implemented`, causing routine
+commands to request execution outside Codex's sandbox. Disabling the filter
+allows the `codex` account to set setuid/setgid bits on files it owns; the
+account, filesystem, and privilege-gain boundaries remain in effect.
+The isolation probe checks both `NoNewPrivileges` and a nested Codex sandbox.
+After changing this policy, restart `codex-remote.service` and reopen terminal
+Codex sessions. Running processes retain their inherited syscall filters.
+
 The separate dotfiles state root is an intentional ownership boundary. Codex's
 local app-server daemon is shared by clients using the same `CODEX_HOME`; using
 different roots prevents the ordinary Remote Control daemon from discovering
@@ -113,7 +125,7 @@ reuse stale aliased copies:
 ```sh
 cd ~/Projects/dotfiles
 make codex-isolation-package
-sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-16-any.pkg.tar
+sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-17-any.pkg.tar
 sudo codex-isolation-configure --install-standalone
 
 codex-isolationctl login --device-auth
@@ -274,7 +286,7 @@ home assets or host-specific policy changed:
 ```sh
 make codex-isolation-checksums
 make codex-isolation-package
-sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-16-any.pkg.tar
+sudo pacman -U ./codex-isolation/dist/codex-isolation-0.1.0-17-any.pkg.tar
 sudo codex-isolation-configure
 
 codex-isolationctl update

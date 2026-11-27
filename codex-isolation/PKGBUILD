@@ -1,6 +1,6 @@
 pkgname=codex-isolation
 pkgver=0.1.0
-pkgrel=16
+pkgrel=17
 pkgdesc='Host-native isolation policy and launchers for OpenAI Codex'
 arch=('any')
 url='https://github.com/zwolbers/dotfiles'
@@ -43,10 +43,10 @@ sha256sums=('0c86335ec1e7ebb23988d1521713c07f4df3956470c210cb39c384932cd0de1a'
             '5dc9bf01336b160f78e129d060ca8f7085af4bce29e7fd3b235718e08a5e356f'
             '227bd2d1f20dbbaff1dd9e7b5ea6a1330bf6d5debbe9c0dd3fc942de2cf2b3aa'
             'a5475416ef9e04ffe24b77e10c75f5ca77251a2ec32fdec8fddc2b5c0b01b370'
-            '22f705df83ba50708e8697e930282709a19d3d612dbb3f7810ab59b2925e08d0'
-            '67c0668cd12710bd02514ca5395fc0d285e7fc7f4fa4a6af6c64711d917346de'
+            '1524a00f6895d27a76ca72350d695e00871d1d5722fe9581c730144837f55686'
+            'eb8794e716bafd6fe73d39d4b0e245af1566c932d89c0f07841e6d980ebf2eac'
             'd587efa17505db9657b3e823c17fe6e5ac81e36b4515d86b4923f54acacec880'
-            '46473ca4a214e09765ae1beb19b6b0fbe4be4f06def83a262f5d80d6eb3e29d1'
+            '64c953be236bc5512aa2584d9264c169c45d4cd84d8d6d823fc89c26b1c80f62'
             '6a38697e9a6053c8e537260ace120656c9fdc115265c91e3f191def3c8433735'
             '03c44deb29b39cd06e5427d0cfb5e3bbb712033f4e76044743db1f81f98b528d'
             'ebe76f047f7b1030148fa842c0f9d66b71e6c349a62b0c653009a00fb712a5d0'

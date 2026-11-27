@@ -131,6 +131,8 @@ else
         test -w "$DOTFILES_DIR/Makefile"
 fi
 check_not_visible 'Tailscale local API socket is hidden' /run/tailscale/tailscaled.sock
+check 'privilege gains through exec are disabled' \
+    grep -Eq '^NoNewPrivs:[[:space:]]+1$' /proc/self/status
 check 'unprivileged user namespaces work' unshare -Ur true
 check 'Codex nested bubblewrap sandbox works' \
     /usr/lib/codex-isolation/codex-isolation-real sandbox /usr/bin/true

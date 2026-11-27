@@ -36,8 +36,9 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes
 ProtectControlGroups=yes
+# RestrictSUIDSGID blocks openat2(), which nested bubblewrap needs.
+# NoNewPrivileges prevents privilege gains through setuid/setgid executables.
 NoNewPrivileges=yes
-RestrictSUIDSGID=yes
 InaccessiblePaths=-/run/tailscale
 InaccessiblePaths=-/home/codex/.codex-dotfiles
 

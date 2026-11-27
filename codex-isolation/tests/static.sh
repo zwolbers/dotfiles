@@ -154,6 +154,15 @@ rg -Fq -- '--property="BindPaths=$app_server_socket_dir"' \
 rg -Fq "printf '[Service]\\nBindPaths=%s\\n'" "$isolation_dir/install.sh"
 rg -Fq "printf 'd %s 0700 %s %s -\\n'" "$isolation_dir/install.sh"
 rg -q '^ProtectHome=tmpfs$' "$isolation_dir/systemd/codex-remote.service"
+rg -Fq -- '--property=NoNewPrivileges=yes' \
+    "$isolation_dir/libexec/codex-isolation-launch"
+rg -q '^NoNewPrivileges=yes$' "$isolation_dir/systemd/codex-remote.service"
+if rg -n -- '--property=RestrictSUIDSGID=(yes|true|1)|^RestrictSUIDSGID=(yes|true|1)$' \
+        "$isolation_dir/libexec/codex-isolation-launch" \
+        "$isolation_dir/systemd/codex-remote.service"; then
+    printf 'FAIL RestrictSUIDSGID blocks the nested bubblewrap sandbox\n' >&2
+    exit 1
+fi
 rg -q 'IPAddressDeny=100\.64\.0\.0/10' \
     "$isolation_dir/libexec/codex-isolation-launch" \
     "$isolation_dir/systemd/codex-remote.service"

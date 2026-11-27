@@ -142,6 +142,8 @@ systemd_properties() {
         *) die "unknown isolation profile: $profile" ;;
     esac
 
+    # RestrictSUIDSGID also blocks openat2(), which nested bubblewrap needs.
+    # NoNewPrivileges still prevents privilege gains through execve().
     SYSTEMD_ARGS=(
         --quiet
         --wait
@@ -160,7 +162,6 @@ systemd_properties() {
         --property=ProtectKernelLogs=yes
         --property=ProtectControlGroups=yes
         --property=NoNewPrivileges=yes
-        --property=RestrictSUIDSGID=yes
         --property=UMask=0002
         --property=InaccessiblePaths=-/run/tailscale
         --property='IPAddressAllow=100.100.100.100/32 fd7a:115c:a1e0::53/128'
